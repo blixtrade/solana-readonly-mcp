@@ -26,7 +26,7 @@ describe("lifecycle", () => {
     assert.equal(r.result.protocolVersion, "2025-06-18");
     assert.deepEqual(r.result.capabilities, { tools: { listChanged: false } });
     assert.equal(r.result.serverInfo.name, "solana-readonly-mcp");
-    assert.equal(r.result.serverInfo.version, "1.0.0");
+    assert.equal(r.result.serverInfo.version, "1.0.1");
     assert.match(r.result.instructions, /no private keys/);
     assert.match(r.result.instructions, /cannot sign/);
     s.notify("notifications/initialized");
@@ -41,7 +41,7 @@ describe("lifecycle", () => {
   });
 
   test("stderr carries the startup line, with the RPC host only", () => {
-    assert.match(s.stderr, /solana-readonly-mcp 1\.0\.0 on stdio, read-only, rpc 127\.0\.0\.1:\d+/);
+    assert.match(s.stderr, /solana-readonly-mcp 1\.0\.1 on stdio, read-only, rpc 127\.0\.0\.1:\d+/);
   });
 });
 

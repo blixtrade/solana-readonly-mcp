@@ -2,6 +2,16 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.1] - 2026-11-17
+
+### Fixed
+
+- RPC timeouts now always fire. `AbortSignal.timeout()` runs on an unref'd timer, so when nothing else held the event loop open (a custom `fetch`, a stalled request) Node could exit before the timeout fired, leaving `rpc.call` unsettled instead of rejecting with `RpcTimeoutError`. The timeout now uses a ref'd timer that is cleared when the call finishes. Seen on Node 20 and 22.
+
+### Changed
+
+- CI runs every Node version in the matrix to completion (`fail-fast: false`).
+
 ## [1.0.0] - 2026-11-17
 
 ### Added
@@ -13,4 +23,5 @@ All notable changes to this project are documented here. The format follows [Kee
 - Library API (`createServer`, `serveStdio`, `createRpc`, `TOOLS`, ...) with TypeScript declarations.
 - Offline test suite that drives the server as a child process against a mock RPC serving fixtures captured from mainnet; live smoke script `examples/smoke.js`.
 
+[1.0.1]: https://github.com/blixvip/solana-readonly-mcp/releases/tag/v1.0.1
 [1.0.0]: https://github.com/blixvip/solana-readonly-mcp/releases/tag/v1.0.0

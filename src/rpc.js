@@ -55,6 +55,18 @@ const sleep = (ms, signal) => new Promise((resolve, reject) => {
   signal?.addEventListener("abort", () => { clearTimeout(t); reject(signal.reason); }, { once: true });
 });
 
+/**
+ * A timeout signal on a ref'd timer. AbortSignal.timeout() uses an unref'd timer, so when nothing else holds the
+ * event loop open (a custom fetch, a stalled stream) Node exits before it fires and the call never settles.
+ * Call clear() once the call is done so a finished request does not hold the process open.
+ * @param {number} ms
+ */
+export function timeoutSignal(ms) {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(new DOMException(`The operation was aborted due to timeout`, "TimeoutError")), ms);
+  return { signal: ac.signal, clear: () => clearTimeout(t) };
+}
+
 // AbortSignal.any is Node 20.3+; this keeps Node 20.0 working.
 function anySignal(a, b) {
   const ac = new AbortController();
@@ -98,7 +110,8 @@ export function createRpc(options = {}) {
   async function call(method, params = [], { signal } = {}) {
     if (!ALLOWED.has(method)) throw new RpcError(`refused: ${method} is not a read-only method this server allows`, { method });
     await limit(signal);
-    const timeout = AbortSignal.timeout(timeoutMs);
+    const timer = timeoutSignal(timeoutMs);
+    const timeout = timer.signal;
     const combined = signal ? anySignal(signal, timeout) : timeout;
     let status, text;
     try {
@@ -115,6 +128,8 @@ export function createRpc(options = {}) {
       if (signal?.aborted) throw signal.reason ?? err;
       const why = err?.cause?.code || err?.cause?.message || err?.message || String(err);
       throw new RpcError(`${method}: could not reach ${host} (${why})`, { method });
+    } finally {
+      timer.clear();
     }
     let body = null;
     try { body = JSON.parse(text); } catch { /* not JSON */ }

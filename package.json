@@ -1,6 +1,6 @@
 {
   "name": "solana-readonly-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Read-only Solana MCP server for Claude, Cursor and any MCP client: balances, token accounts, transactions, mints, priority fees. Holds no keys, cannot sign. Zero dependencies. By Blix.",
   "type": "module",
   "main": "src/index.js",
