@@ -237,6 +237,8 @@ Bug reports, new read-only tools and fixes are welcome. Read [CONTRIBUTING.md](C
 - [sol-holders](https://github.com/blixvip/sol-holders): top holders of a token grouped by wallet, with pools and bonding curves taken out.
 - [pump-curve](https://github.com/blixvip/pump-curve): read a pump.fun bonding curve: price, market cap, progress, migration.
 - [solana-rpc-pool](https://github.com/blixvip/solana-rpc-pool): spread RPC calls across several endpoints and keys, with failover.
+- [solana-tx-parse](https://github.com/blixvip/solana-tx-parse): a fuller transaction explainer (fees, errors, transfers, v0/v1) as a library.
+- [solana-token-meta](https://github.com/blixvip/solana-token-meta): Metaplex and Token-2022 metadata, authorities and risk flags for a mint.
 - Blix also runs a hosted MCP server for memecoin market data at [blixvip.com/mcp](https://blixvip.com/mcp) (a BLIX-provided service, separate from this repo).
 
 ## License
