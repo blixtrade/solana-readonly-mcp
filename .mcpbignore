@@ -1,0 +1,8 @@
+docs/
+test/
+examples/
+assets/
+.github/
+VERIFY.md
+server.json
+*.mcpb

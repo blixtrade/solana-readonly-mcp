@@ -9,6 +9,14 @@ All notable changes to this project are documented here. The format follows [Kee
 - `server.json` for the official MCP Registry (schema 2025-12-11) and `mcpName` in `package.json`; a test keeps both in step with the package version.
 - GitHub Pages site in `docs/` (https://blixvip.github.io/solana-readonly-mcp/) with setup guides for Claude, Cursor, VS Code and Windsurf.
 
+## [1.0.2] - 2026-11-17
+
+### Added
+
+- `manifest.json` and a `.mcpb` bundle on each release: one-click install in Claude Desktop and other MCPB hosts.
+- `Dockerfile` (stdio): `docker run -i --rm -e SOLANA_RPC_URL=... solana-readonly-mcp`.
+- Publish workflow for the official MCP Registry (GitHub OIDC, run by hand per release).
+
 ## [1.0.1] - 2026-11-17
 
 ### Fixed

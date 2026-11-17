@@ -3,7 +3,7 @@
   "name": "io.github.blixvip/solana-readonly-mcp",
   "title": "Solana (read-only)",
   "description": "Read-only Solana MCP server: balances, tokens, transactions, mints, priority fees. No keys.",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "websiteUrl": "https://blixvip.github.io/solana-readonly-mcp/",
   "repository": {
     "url": "https://github.com/blixvip/solana-readonly-mcp",
@@ -15,7 +15,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "solana-readonly-mcp",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

@@ -5,7 +5,7 @@ import { createRpc, RpcError } from "./rpc.js";
 import { validateSchema, InvalidInputError } from "./validate.js";
 
 export const SERVER_NAME = "solana-readonly-mcp";
-export const SERVER_VERSION = "1.0.1";
+export const SERVER_VERSION = "1.0.2";
 /** Newest first. The first entry is offered when a client asks for a version we do not speak. */
 export const SUPPORTED_PROTOCOL_VERSIONS = Object.freeze(["2025-06-18", "2025-03-26", "2024-11-05"]);
 export const LATEST_PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0];

@@ -1,0 +1,53 @@
+{
+  "manifest_version": "0.3",
+  "name": "solana-readonly-mcp",
+  "display_name": "Solana (read-only)",
+  "version": "1.0.2",
+  "description": "Read-only Solana MCP server: balances, token accounts, transactions, mints, holders and priority fees over any RPC. Holds no keys and cannot sign.",
+  "author": {
+    "name": "Blix",
+    "url": "https://blixvip.com"
+  },
+  "homepage": "https://blixvip.github.io/solana-readonly-mcp/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/blixvip/solana-readonly-mcp"
+  },
+  "support": "https://github.com/blixvip/solana-readonly-mcp/issues",
+  "license": "MIT",
+  "keywords": [
+    "solana",
+    "blockchain",
+    "rpc",
+    "read-only",
+    "crypto"
+  ],
+  "server": {
+    "type": "node",
+    "entry_point": "bin/cli.js",
+    "mcp_config": {
+      "command": "node",
+      "args": [
+        "${__dirname}/bin/cli.js"
+      ],
+      "env": {
+        "SOLANA_RPC_URL": "${user_config.rpc_url}"
+      }
+    }
+  },
+  "user_config": {
+    "rpc_url": {
+      "type": "string",
+      "title": "Solana RPC URL",
+      "description": "Your RPC endpoint (e.g. a free Helius or QuickNode URL). Leave empty for the public mainnet endpoint, which rate-limits some methods.",
+      "sensitive": true,
+      "required": false,
+      "default": ""
+    }
+  },
+  "compatibility": {
+    "runtimes": {
+      "node": ">=20.0.0"
+    }
+  }
+}
