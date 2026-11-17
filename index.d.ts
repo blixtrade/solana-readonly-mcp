@@ -1,4 +1,4 @@
-// Type declarations for solana-mcp. The runtime is plain ESM JavaScript in src/.
+// Type declarations for solana-readonly-mcp. The runtime is plain ESM JavaScript in src/.
 
 export type JsonRpcId = string | number;
 
@@ -100,7 +100,7 @@ export function createRpc(options?: RpcOptions): Rpc;
 export function createRateLimiter(rps: number): (signal?: AbortSignal) => Promise<void>;
 export function redactUrl(url: string): string;
 
-export const SERVER_NAME: "solana-mcp";
+export const SERVER_NAME: "solana-readonly-mcp";
 export const SERVER_VERSION: string;
 export const SUPPORTED_PROTOCOL_VERSIONS: readonly ["2025-06-18", "2025-03-26", "2024-11-05"];
 export const LATEST_PROTOCOL_VERSION: "2025-06-18";

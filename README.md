@@ -1,4 +1,4 @@
-# solana-mcp
+# solana-readonly-mcp
 
 **A read-only Solana MCP server.** Lets Claude, Cursor or any Model Context Protocol client look up balances, token holdings, transactions, mints and fees on Solana. It holds no keys and cannot sign. Zero dependencies.
 
@@ -55,13 +55,13 @@ Also:
 ### Claude Code
 
 ```bash
-claude mcp add solana -- npx -y github:blixvip/solana-mcp
+claude mcp add solana -- npx -y github:blixvip/solana-readonly-mcp
 ```
 
 With your own RPC endpoint (recommended; the public one is rate-limited and refuses some methods):
 
 ```bash
-claude mcp add solana -e SOLANA_RPC_URL="https://mainnet.helius-rpc.com/?api-key=YOUR_KEY" -- npx -y github:blixvip/solana-mcp
+claude mcp add solana -e SOLANA_RPC_URL="https://mainnet.helius-rpc.com/?api-key=YOUR_KEY" -- npx -y github:blixvip/solana-readonly-mcp
 ```
 
 Then ask: *"What tokens does wallet 8emnM6nf... hold?"* or *"Summarize transaction 5eJQVYWM..."*.
@@ -75,14 +75,14 @@ In `claude_desktop_config.json` (Settings → Developer → Edit Config):
   "mcpServers": {
     "solana": {
       "command": "npx",
-      "args": ["-y", "github:blixvip/solana-mcp"],
+      "args": ["-y", "github:blixvip/solana-readonly-mcp"],
       "env": { "SOLANA_RPC_URL": "https://api.mainnet-beta.solana.com" }
     }
   }
 }
 ```
 
-On Windows, if Claude Desktop cannot start `npx`, use `"command": "cmd"` and `"args": ["/c", "npx", "-y", "github:blixvip/solana-mcp"]`.
+On Windows, if Claude Desktop cannot start `npx`, use `"command": "cmd"` and `"args": ["/c", "npx", "-y", "github:blixvip/solana-readonly-mcp"]`.
 
 ### Cursor
 
@@ -93,7 +93,7 @@ In `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
   "mcpServers": {
     "solana": {
       "command": "npx",
-      "args": ["-y", "github:blixvip/solana-mcp"],
+      "args": ["-y", "github:blixvip/solana-readonly-mcp"],
       "env": { "SOLANA_RPC_URL": "https://api.mainnet-beta.solana.com" }
     }
   }
@@ -107,15 +107,15 @@ The server is a process that speaks MCP on stdin/stdout. Point your client at:
 | | |
 |---|---|
 | command | `npx` |
-| args | `-y github:blixvip/solana-mcp` |
+| args | `-y github:blixvip/solana-readonly-mcp` |
 | env | `SOLANA_RPC_URL` (optional), `SOLANA_MCP_TIMEOUT_MS` (optional), `SOLANA_MCP_RPS` (optional) |
 | transport | stdio, newline-delimited JSON-RPC 2.0 |
 
 Or install it and run the binary directly:
 
 ```bash
-npm install github:blixvip/solana-mcp
-npx solana-mcp --help
+npm install github:blixvip/solana-readonly-mcp
+npx solana-readonly-mcp --help
 ```
 
 Node 20 or newer. No dependencies.
@@ -128,7 +128,7 @@ Node 20 or newer. No dependencies.
 printf '%s\n' \
   '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"me","version":"0"}}}' \
   '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_slot_and_health","arguments":{}}}' \
-  | npx -y github:blixvip/solana-mcp
+  | npx -y github:blixvip/solana-readonly-mcp
 ```
 
 Each response is one line of JSON on stdout; the startup line goes to stderr.
@@ -136,7 +136,7 @@ Each response is one line of JSON on stdout; the startup line goes to stderr.
 ### As a library
 
 ```js
-import { createServer } from "solana-mcp";
+import { createServer } from "solana-readonly-mcp";
 
 const server = createServer({ rpcUrl: process.env.SOLANA_RPC_URL });
 

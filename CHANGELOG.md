@@ -13,4 +13,4 @@ All notable changes to this project are documented here. The format follows [Kee
 - Library API (`createServer`, `serveStdio`, `createRpc`, `TOOLS`, ...) with TypeScript declarations.
 - Offline test suite that drives the server as a child process against a mock RPC serving fixtures captured from mainnet; live smoke script `examples/smoke.js`.
 
-[1.0.0]: https://github.com/blixvip/solana-mcp/releases/tag/v1.0.0
+[1.0.0]: https://github.com/blixvip/solana-readonly-mcp/releases/tag/v1.0.0

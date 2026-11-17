@@ -1,4 +1,4 @@
-// solana-mcp: a read-only Model Context Protocol server for Solana. Zero dependencies.
+// solana-readonly-mcp: a read-only Model Context Protocol server for Solana. Zero dependencies.
 // It holds no keys and cannot sign or send anything: the RPC client refuses every method outside a read-only list.
 
 export {

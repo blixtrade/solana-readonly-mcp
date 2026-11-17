@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// solana-mcp over stdio. An MCP client (Claude Code, Claude Desktop, Cursor...) starts this process and talks
+// solana-readonly-mcp over stdio. An MCP client (Claude Code, Claude Desktop, Cursor...) starts this process and talks
 // JSON-RPC to it on stdin/stdout. Run it by hand with --help to see the configuration.
 import { serveStdio, configFromEnv, SERVER_VERSION, redactUrl, TOOLS } from "../src/index.js";
 
@@ -9,10 +9,10 @@ if (arg === "--version" || arg === "-v") {
   process.exit(0);
 }
 if (arg === "--help" || arg === "-h") {
-  process.stdout.write(`solana-mcp ${SERVER_VERSION}: read-only Solana MCP server over stdio. Holds no keys; cannot sign.
+  process.stdout.write(`solana-readonly-mcp ${SERVER_VERSION}: read-only Solana MCP server over stdio. Holds no keys; cannot sign.
 
 Usage: an MCP client starts it, e.g.
-  claude mcp add solana -- npx -y github:blixvip/solana-mcp
+  claude mcp add solana -- npx -y github:blixvip/solana-readonly-mcp
 
 Environment:
   SOLANA_RPC_URL         RPC endpoint (default https://api.mainnet-beta.solana.com)
@@ -28,8 +28,8 @@ let config;
 try {
   config = configFromEnv();
 } catch (err) {
-  process.stderr.write(`solana-mcp: ${err.message}\n`);
+  process.stderr.write(`solana-readonly-mcp: ${err.message}\n`);
   process.exit(2);
 }
-process.stderr.write(`solana-mcp ${SERVER_VERSION} on stdio, read-only, rpc ${redactUrl(config.rpcUrl)}\n`);
+process.stderr.write(`solana-readonly-mcp ${SERVER_VERSION} on stdio, read-only, rpc ${redactUrl(config.rpcUrl)}\n`);
 await serveStdio(config);

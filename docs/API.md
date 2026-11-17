@@ -1,4 +1,4 @@
-# solana-mcp API
+# solana-readonly-mcp API
 
 Two ways in: as an **MCP server** (what an AI client uses, over stdio) and as a **library** (the same tools, in-process). Everything is read-only; no function here takes a key or signs anything.
 
@@ -316,7 +316,7 @@ No arguments.
 ## Library
 
 ```js
-import { createServer, serveStdio, createRpc, TOOLS } from "solana-mcp";
+import { createServer, serveStdio, createRpc, TOOLS } from "solana-readonly-mcp";
 ```
 
 ### `createServer(options?)`

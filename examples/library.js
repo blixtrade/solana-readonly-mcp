@@ -2,7 +2,7 @@
 // agent loop. One live call to the RPC in SOLANA_RPC_URL (default: public mainnet).
 //
 //   node examples/library.js
-import { createServer } from "solana-mcp";
+import { createServer } from "solana-readonly-mcp";
 
 const server = createServer({ rpcUrl: process.env.SOLANA_RPC_URL });
 

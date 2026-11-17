@@ -4,5 +4,5 @@ contact_links:
     url: https://discord.gg/grokbot
     about: Ask how something works or run an idea past the maintainers.
   - name: Security report
-    url: https://github.com/blixvip/solana-mcp/security/advisories/new
+    url: https://github.com/blixvip/solana-readonly-mcp/security/advisories/new
     about: Report a vulnerability privately.

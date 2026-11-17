@@ -1,18 +1,18 @@
-# Contributing to solana-mcp
+# Contributing to solana-readonly-mcp
 
-Thanks for helping. solana-mcp is part of the [BLIX open-source tools](https://github.com/blixvip) for Solana developers. Small, focused pull requests are the easiest to review and the fastest to merge.
+Thanks for helping. solana-readonly-mcp is part of the [BLIX open-source tools](https://github.com/blixvip) for Solana developers. Small, focused pull requests are the easiest to review and the fastest to merge.
 
 ## Before you start
 
-- Look for issues labelled [`good first issue`](https://github.com/blixvip/solana-mcp/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/blixvip/solana-mcp/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
+- Look for issues labelled [`good first issue`](https://github.com/blixvip/solana-readonly-mcp/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or [`help wanted`](https://github.com/blixvip/solana-readonly-mcp/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22).
 - Comment on the issue to claim it, or ask in the [Discord](https://discord.gg/grokbot) first if you plan something larger than a bug fix, so nobody builds the same thing twice.
 - Found a security problem? Do not open an issue. Follow [SECURITY.md](SECURITY.md).
 
 ## Set up
 
 ```bash
-git clone https://github.com/blixvip/solana-mcp.git
-cd solana-mcp
+git clone https://github.com/blixvip/solana-readonly-mcp.git
+cd solana-readonly-mcp
 npm install   # installs nothing at runtime; the package has no dependencies
 npm test
 ```

@@ -30,8 +30,8 @@ Two things the captures taught that changed the code: mainnet now has **version 
 Run once. 6 RPC requests (3 for `get_slot_and_health`, 2 for the mint, 1 for fees), 1.5 s between tools.
 
 ```
-solana-mcp 1.0.0 on stdio, read-only, rpc api.mainnet-beta.solana.com
-initialize -> protocol 2025-06-18, server solana-mcp 1.0.0
+solana-readonly-mcp 1.0.0 on stdio, read-only, rpc api.mainnet-beta.solana.com
+initialize -> protocol 2025-06-18, server solana-readonly-mcp 1.0.0
 tools/list -> 9 tools: get_balance, get_token_accounts, get_account_info, get_transaction, get_signatures, get_token_supply_and_authorities, get_largest_token_holders, get_priority_fees, get_slot_and_health
 
 get_slot_and_health ->
@@ -122,15 +122,15 @@ Health: unknown (getHealth RPC 429, rate limited)
 
 | Snippet | How it was run | Result |
 |---|---|---|
-| `printf ... \| npx -y github:blixvip/solana-mcp` | Git Bash, with the local folder in place of `github:blixvip/solana-mcp` (repo not published yet) | `initialize` answered with `2025-06-18`; `get_slot_and_health` returned slot 470682895, health `ok` |
-| `npx -y <package>` launch | `npx -y C:\code\blix-oss\repos\solana-mcp` with `initialize` (2024-11-05) + `tools/list` piped in | Both answered; the `bin` entry works through npx |
-| `npx solana-mcp --help` | `node bin/cli.js --help` and `--version` | Printed usage and `1.0.0` |
-| Library snippet | `node examples/library.js` (section 3) | Works, including the bare `"solana-mcp"` import (package self-reference) |
+| `printf ... \| npx -y github:blixvip/solana-readonly-mcp` | Git Bash, with the local folder in place of `github:blixvip/solana-readonly-mcp` (repo not published yet) | `initialize` answered with `2025-06-18`; `get_slot_and_health` returned slot 470682895, health `ok` |
+| `npx -y <package>` launch | `npx -y C:\code\blix-oss\repos\solana-readonly-mcp` with `initialize` (2024-11-05) + `tools/list` piped in | Both answered; the `bin` entry works through npx |
+| `npx solana-readonly-mcp --help` | `node bin/cli.js --help` and `--version` | Printed usage and `1.0.0` |
+| Library snippet | `node examples/library.js` (section 3) | Works, including the bare `"solana-readonly-mcp"` import (package self-reference) |
 | `node examples/smoke.js` | Section 2 | Works |
 
 ## Not verified
 
-- `npx -y github:blixvip/solana-mcp` and `claude mcp add solana -- npx -y github:blixvip/solana-mcp`: the GitHub repo does not exist yet. The same command shape was checked with a local path, and `claude mcp add --help` confirms the `-e KEY=value -- command args` form. `claude mcp add` itself was not run, to leave the user's Claude Code config untouched.
+- `npx -y github:blixvip/solana-readonly-mcp` and `claude mcp add solana -- npx -y github:blixvip/solana-readonly-mcp`: the GitHub repo does not exist yet. The same command shape was checked with a local path, and `claude mcp add --help` confirms the `-e KEY=value -- command args` form. `claude mcp add` itself was not run, to leave the user's Claude Code config untouched.
 - Claude Desktop and Cursor JSON configs: written to their documented `mcpServers` format, not loaded in either app. The Windows `cmd /c npx` workaround is not tested.
 - `get_largest_token_holders` success against a real provider: only the public refusal is real; the success path uses a synthetic answer.
 - `index.d.ts`: no TypeScript compiler is installed here and none was downloaded, so the declarations are not type-checked.

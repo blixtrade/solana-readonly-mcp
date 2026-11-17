@@ -41,7 +41,7 @@ export function serveStdio(options = {}) {
 
   const write = (line) => { if (line) output.write(line + "\n"); };
   const handle = (line) => {
-    const p = server.handleLine(line).then(write, (err) => log(`solana-mcp: ${err?.message || err}`));
+    const p = server.handleLine(line).then(write, (err) => log(`solana-readonly-mcp: ${err?.message || err}`));
     pending.add(p);
     p.finally(() => pending.delete(p));
   };
