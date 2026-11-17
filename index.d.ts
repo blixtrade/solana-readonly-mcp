@@ -87,8 +87,8 @@ export interface McpServer {
 export function createServer(options?: ServerOptions): McpServer;
 
 export interface StdioOptions extends ServerOptions {
-  input?: NodeJS.ReadableStream;
-  output?: NodeJS.WritableStream;
+  input?: { on(event: "data" | "end", listener: (chunk?: any) => void): unknown; setEncoding?(encoding: string): unknown };  // e.g. process.stdin
+  output?: { write(chunk: string): unknown };  // e.g. process.stdout
   log?: (line: string) => void;
 }
 /** Serve MCP over newline-delimited stdio until input ends. */
