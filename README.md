@@ -1,17 +1,20 @@
 # solana-readonly-mcp
 
-**A read-only Solana MCP server.** Lets Claude, Cursor or any Model Context Protocol client look up balances, token holdings, transactions, mints and fees on Solana. It holds no keys and cannot sign. Zero dependencies.
+**Solana MCP server for Claude, Cursor and AI agents. Read-only.** Lets Claude, Cursor or any Model Context Protocol client look up balances, token holdings, transactions, mints and fees on Solana. It holds no keys and cannot sign. Zero dependencies.
 
 ![dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 ![node: 20+](https://img.shields.io/badge/node-20%2B-blue)
 [![license: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
 [![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/grokbot)
+[![GitHub stars](https://img.shields.io/github/stars/blixvip/solana-readonly-mcp?style=social)](https://github.com/blixvip/solana-readonly-mcp/stargazers)
 
 <a href="https://blixvip.com"><img src="assets/blix-hero.jpg" width="100%" alt="BLIX: AI-powered Solana memecoin terminal. Trade memes first."></a>
 
 **[Start trading at blixvip.com →](https://blixvip.com)** &nbsp;·&nbsp; [Public API](https://blixvip.com/api) &nbsp;·&nbsp; [MCP server](https://blixvip.com/mcp) &nbsp;·&nbsp; [Discord](https://discord.gg/grokbot)
 
 Built by the team behind **[Blix](https://blixvip.com)**, the 0% fee Solana memecoin terminal. Our own agents read the chain all day; this is the small, keyless part of that, open for yours.
+
+If solana-readonly-mcp saves you time, **[give it a ⭐](https://github.com/blixvip/solana-readonly-mcp)**. It helps other Solana developers find it.
 
 > ## Safety model: read-only, no keys
 >
@@ -240,6 +243,12 @@ Bug reports, new read-only tools and fixes are welcome. Read [CONTRIBUTING.md](C
 - [solana-tx-parse](https://github.com/blixvip/solana-tx-parse): a fuller transaction explainer (fees, errors, transfers, v0/v1) as a library.
 - [solana-token-meta](https://github.com/blixvip/solana-token-meta): Metaplex and Token-2022 metadata, authorities and risk flags for a mint.
 - Blix also runs a hosted MCP server for memecoin market data at [blixvip.com/mcp](https://blixvip.com/mcp) (a BLIX-provided service, separate from this repo).
+
+## Contributors
+
+Every merged pull request is credited in the release notes. Pick a [good first issue](https://github.com/blixvip/solana-readonly-mcp/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or say hi in the [Discord](https://discord.gg/grokbot).
+
+<a href="https://github.com/blixvip/solana-readonly-mcp/graphs/contributors"><img src="https://contrib.rocks/image?repo=blixvip/solana-readonly-mcp" alt="Contributors to solana-readonly-mcp"></a>
 
 ## License
 
