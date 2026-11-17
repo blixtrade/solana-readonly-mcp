@@ -41,7 +41,7 @@ describe("lifecycle", () => {
   });
 
   test("stderr carries the startup line, with the RPC host only", () => {
-    assert.match(s.stderr, /solana-readonly-mcp 1\.0\.1 on stdio, read-only, rpc 127\.0\.0\.1:\d+/);
+    assert.match(s.stderr, /solana-readonly-mcp 1.0.2 on stdio, read-only, rpc 127\.0\.0\.1:\d+/);
   });
 });
 
