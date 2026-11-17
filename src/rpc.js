@@ -1,0 +1,134 @@
+// A minimal Solana JSON-RPC client: read-only method allowlist, a per-process rate limiter, a timeout on every
+// call, and errors that say what went wrong without ever printing the RPC URL (it often carries an API key).
+
+export const DEFAULT_RPC_URL = "https://api.mainnet-beta.solana.com";
+export const DEFAULT_TIMEOUT_MS = 15000;
+export const DEFAULT_RPS = 8;
+
+/**
+ * The only RPC methods this client will send. Every one of them reads chain state. sendTransaction,
+ * simulateTransaction, requestAirdrop and anything else not listed is refused before a request is made.
+ */
+export const READ_ONLY_METHODS = Object.freeze([
+  "getBalance",
+  "getTokenAccountsByOwner",
+  "getAccountInfo",
+  "getTransaction",
+  "getSignaturesForAddress",
+  "getTokenSupply",
+  "getTokenLargestAccounts",
+  "getRecentPrioritizationFees",
+  "getEpochInfo",
+  "getVersion",
+  "getHealth",
+]);
+const ALLOWED = new Set(READ_ONLY_METHODS);
+
+/** Any failure talking to the RPC. `code` is the JSON-RPC error code when the node sent one. */
+export class RpcError extends Error {
+  constructor(message, { method, code, status, data } = {}) {
+    super(message);
+    this.name = "RpcError";
+    this.method = method;
+    this.code = code;
+    this.status = status;
+    this.data = data;
+  }
+}
+/** The RPC answered with a non-2xx HTTP status and no JSON-RPC error body (403, 429, 5xx...). */
+export class RpcHttpError extends RpcError {
+  constructor(message, opts) { super(message, opts); this.name = "RpcHttpError"; }
+}
+/** No answer within the timeout. */
+export class RpcTimeoutError extends RpcError {
+  constructor(message, opts) { super(message, opts); this.name = "RpcTimeoutError"; }
+}
+
+/** "https://mainnet.helius-rpc.com/?api-key=SECRET" -> "mainnet.helius-rpc.com". Safe to print. */
+export function redactUrl(url) {
+  try { return new URL(url).host || "rpc"; } catch { return "rpc"; }
+}
+
+const sleep = (ms, signal) => new Promise((resolve, reject) => {
+  if (signal?.aborted) return reject(signal.reason);
+  const t = setTimeout(resolve, ms);
+  signal?.addEventListener("abort", () => { clearTimeout(t); reject(signal.reason); }, { once: true });
+});
+
+// AbortSignal.any is Node 20.3+; this keeps Node 20.0 working.
+function anySignal(a, b) {
+  const ac = new AbortController();
+  for (const s of [a, b]) {
+    if (s.aborted) { ac.abort(s.reason); break; }
+    s.addEventListener("abort", () => ac.abort(s.reason), { once: true });
+  }
+  return ac.signal;
+}
+
+/**
+ * Spaces calls evenly: at most `rps` starts per second for this process. Calls queue in order.
+ * @param {number} rps
+ * @returns {(signal?: AbortSignal) => Promise<void>}
+ */
+export function createRateLimiter(rps) {
+  const interval = 1000 / rps;
+  let next = 0;
+  return async (signal) => {
+    const now = Date.now();
+    const at = Math.max(now, next);
+    next = at + interval;
+    if (at > now) await sleep(at - now, signal);
+  };
+}
+
+/**
+ * @param {{ rpcUrl?: string, timeoutMs?: number, rps?: number, fetch?: typeof fetch }} [options]
+ */
+export function createRpc(options = {}) {
+  const rpcUrl = options.rpcUrl || DEFAULT_RPC_URL;
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const doFetch = options.fetch || globalThis.fetch;
+  const limit = createRateLimiter(options.rps ?? DEFAULT_RPS);
+  const host = redactUrl(rpcUrl);
+  let id = 0;
+
+  /**
+   * @param {string} method @param {any[]} [params] @param {{ signal?: AbortSignal }} [opts]
+   */
+  async function call(method, params = [], { signal } = {}) {
+    if (!ALLOWED.has(method)) throw new RpcError(`refused: ${method} is not a read-only method this server allows`, { method });
+    await limit(signal);
+    const timeout = AbortSignal.timeout(timeoutMs);
+    const combined = signal ? anySignal(signal, timeout) : timeout;
+    let status, text;
+    try {
+      const res = await doFetch(rpcUrl, {
+        method: "POST",
+        headers: { "content-type": "application/json", accept: "application/json" },
+        body: JSON.stringify({ jsonrpc: "2.0", id: ++id, method, params }),
+        signal: combined,
+      });
+      status = res.status;
+      text = await res.text();
+    } catch (err) {
+      if (timeout.aborted && !signal?.aborted) throw new RpcTimeoutError(`${method} timed out after ${timeoutMs} ms (${host})`, { method });
+      if (signal?.aborted) throw signal.reason ?? err;
+      const why = err?.cause?.code || err?.cause?.message || err?.message || String(err);
+      throw new RpcError(`${method}: could not reach ${host} (${why})`, { method });
+    }
+    let body = null;
+    try { body = JSON.parse(text); } catch { /* not JSON */ }
+    if (body && body.error) {
+      const { code, message, data } = body.error;
+      throw new RpcError(`${method}: RPC error ${code}: ${message}`, { method, code, status, data });
+    }
+    if (status < 200 || status >= 300) {
+      const hint = status === 429 ? " (rate limited)" : status === 401 || status === 403 ? " (refused: check the API key or plan)" : "";
+      throw new RpcHttpError(`${method}: HTTP ${status}${hint} from ${host}`, { method, status });
+    }
+    if (!body || !("result" in body)) throw new RpcError(`${method}: ${host} did not return a JSON-RPC result`, { method, status });
+    return body.result;
+  }
+
+  return { call, host, rpcUrl, timeoutMs };
+}

@@ -1,0 +1,19 @@
+{
+  "name": "solana-mcp",
+  "version": "1.0.0",
+  "description": "Read-only Solana MCP server for Claude, Cursor and any MCP client: balances, token accounts, transactions, mints, priority fees. Holds no keys, cannot sign. Zero dependencies. By Blix.",
+  "type": "module",
+  "main": "src/index.js",
+  "types": "index.d.ts",
+  "exports": { ".": { "types": "./index.d.ts", "default": "./src/index.js" } },
+  "bin": { "solana-mcp": "bin/cli.js" },
+  "files": ["src", "bin", "index.d.ts", "README.md", "LICENSE"],
+  "scripts": { "test": "node --test" },
+  "engines": { "node": ">=20" },
+  "keywords": ["solana", "mcp", "model-context-protocol", "mcp-server", "claude", "cursor", "ai-agent", "read-only", "rpc", "spl-token", "token-2022", "blix"],
+  "author": "Blix (https://blixvip.com)",
+  "license": "MIT",
+  "homepage": "https://blixvip.com",
+  "repository": { "type": "git", "url": "git+https://github.com/blixvip/solana-mcp.git" },
+  "bugs": { "url": "https://github.com/blixvip/solana-mcp/issues" }
+}

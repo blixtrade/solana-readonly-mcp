@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
+
+## [1.0.0] - 2026-11-17
+
+### Added
+
+- Read-only MCP server over stdio, with no dependencies: JSON-RPC 2.0 over newline-delimited stdin/stdout, `initialize` with protocol version negotiation (`2025-06-18`, `2025-03-26`, `2024-11-05`), `ping`, `tools/list`, `tools/call`, `notifications/initialized`, `notifications/cancelled`, batches, standard error codes.
+- Nine tools: `get_balance`, `get_token_accounts`, `get_account_info`, `get_transaction`, `get_signatures`, `get_token_supply_and_authorities`, `get_largest_token_holders`, `get_priority_fees`, `get_slot_and_health`. Each has an input schema; on `2025-06-18`, an output schema and `structuredContent`.
+- RPC client that only sends methods on a read-only allowlist, with a per-process rate limit (default 8 requests/s), a timeout on every request, and errors that name the RPC host but never print the full URL.
+- Configuration through `SOLANA_RPC_URL`, `SOLANA_MCP_TIMEOUT_MS` and `SOLANA_MCP_RPS`.
+- Library API (`createServer`, `serveStdio`, `createRpc`, `TOOLS`, ...) with TypeScript declarations.
+- Offline test suite that drives the server as a child process against a mock RPC serving fixtures captured from mainnet; live smoke script `examples/smoke.js`.
+
+[1.0.0]: https://github.com/blixvip/solana-mcp/releases/tag/v1.0.0

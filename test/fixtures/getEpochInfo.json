@@ -1,0 +1,15 @@
+{
+  "status": 200,
+  "body": {
+    "jsonrpc": "2.0",
+    "result": {
+      "absoluteSlot": 470678743,
+      "blockHeight": 448693537,
+      "epoch": 1089,
+      "slotIndex": 230743,
+      "slotsInEpoch": 432000,
+      "transactionCount": 567152830449
+    },
+    "id": 1
+  }
+}
