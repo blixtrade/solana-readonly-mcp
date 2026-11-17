@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to give Claude access to Solana data with MCP | Blix open source</title>
+<meta name="description" content="Connect Claude Code or Claude Desktop to the Solana blockchain with a read-only MCP server: one command or one JSON block, no private key, no dependencies. Balances, tokens, transactions and fees.">
+<link rel="canonical" href="https://blixvip.github.io/solana-readonly-mcp/give-claude-access-to-solana-data-mcp.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="How to give Claude access to Solana data with MCP | Blix open source">
+<meta property="og:description" content="Connect Claude Code or Claude Desktop to the Solana blockchain with a read-only MCP server: one command or one JSON block, no private key, no dependencies. Balances, tokens, transactions and fees.">
+<meta property="og:url" content="https://blixvip.github.io/solana-readonly-mcp/give-claude-access-to-solana-data-mcp.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/blixvip/solana-readonly-mcp/main/assets/blix-hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://raw.githubusercontent.com/blixvip/sol-holders/main/assets/blix-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"How to give Claude access to Solana data with MCP","description":"Connect Claude Code or Claude Desktop to the Solana blockchain with a read-only MCP server: one command or one JSON block, no private key, no dependencies. Balances, tokens, transactions and fees.","url":"https://blixvip.github.io/solana-readonly-mcp/give-claude-access-to-solana-data-mcp.html","datePublished":"2026-11-17","dateModified":"2026-11-17","author":{"@type":"Organization","name":"Blix","url":"https://blixvip.com"},"publisher":{"@type":"Organization","name":"Blix","url":"https://blixvip.com"},"about":{"@type":"SoftwareSourceCode","name":"solana-readonly-mcp","codeRepository":"https://github.com/blixvip/solana-readonly-mcp"}}</script>
+<style>
+:root{color-scheme:dark;--bg:#0a0a0b;--panel:#141416;--line:#26262a;--ink:#f3f3f5;--muted:#a0a0a8;--accent:#8fb4ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+main{max-width:780px;margin:0 auto;padding:32px 16px 64px}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px;margin-bottom:36px}nav .brand{font-weight:700;color:var(--ink);margin-right:auto}
+h1{font-size:clamp(28px,5.5vw,40px);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}h2{font-size:22px;margin:40px 0 12px}h3{font-size:18px;margin:28px 0 8px}
+.lead{font-size:19px;color:var(--muted);margin:0 0 28px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0 0 16px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}p code,li code,td code{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.wrap{overflow-x:auto;margin:0 0 16px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--panel)}
+ul,ol{padding-left:22px}li{margin:6px 0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:32px 0}.box h2{margin-top:0}
+.btn{display:inline-block;padding:10px 18px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-weight:600;margin:4px 8px 4px 0}.btn.main{background:var(--ink);color:#000;border-color:var(--ink)}.btn:hover{text-decoration:none;opacity:.9}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--ink)}.card:hover{text-decoration:none;border-color:#3a3a40}.card b{display:block;margin-bottom:4px}.card span{color:var(--muted);font-size:14px}
+footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<nav><a class="brand" href="https://blixvip.github.io/">BLIX open source</a><a href="https://blixvip.github.io/solana-readonly-mcp/">solana-readonly-mcp</a><a href="https://github.com/blixvip/solana-readonly-mcp">GitHub</a><a href="https://discord.gg/grokbot">Discord</a><a href="https://blixvip.com">blixvip.com</a></nav>
+<article>
+<h1>How to give Claude access to Solana data with MCP</h1>
+<p class="lead">Claude cannot see the chain on its own. Ask it what is in a wallet and it guesses or asks you to paste an explorer page. The Model Context Protocol (MCP) fixes that: you run a small server that gives Claude tools, and Claude calls them when it needs data. Here is how to do it for Solana in about a minute, without handing Claude a private key.</p>
+<h2>What you are installing</h2>
+<p><a href="https://github.com/blixvip/solana-readonly-mcp">solana-readonly-mcp</a> is an MCP server that speaks to any Solana RPC endpoint and exposes nine read-only tools. It has no dependencies, holds no keys and refuses every RPC method that is not a read. Claude starts it as a child process and talks JSON-RPC to it over stdin and stdout. You need Node.js 20 or newer.</p>
+<div class="wrap"><table><tr><th>Tool</th><th>What it answers</th></tr>
+<tr><td><code>get_balance</code></td><td>SOL balance of any address</td></tr>
+<tr><td><code>get_token_accounts</code></td><td>Every token a wallet holds (Token Program and Token-2022)</td></tr>
+<tr><td><code>get_account_info</code></td><td>Owner program, lamports, data size, parsed data</td></tr>
+<tr><td><code>get_transaction</code></td><td>Status, error, fee, signers, programs, SOL and token balance changes</td></tr>
+<tr><td><code>get_signatures</code></td><td>Recent signatures for an address, pageable</td></tr>
+<tr><td><code>get_token_supply_and_authorities</code></td><td>Supply, decimals, mint and freeze authority, Token-2022 extensions</td></tr>
+<tr><td><code>get_largest_token_holders</code></td><td>The 20 largest token accounts of a mint, with share of supply</td></tr>
+<tr><td><code>get_priority_fees</code></td><td>Recent priority fees as min / median / p75 / p90 / max</td></tr>
+<tr><td><code>get_slot_and_health</code></td><td>Slot, epoch progress, node version, health</td></tr></table></div>
+<h2>Claude Code: one command</h2>
+<pre><code>claude mcp add solana -- npx -y github:blixvip/solana-readonly-mcp</code></pre>
+<p>With your own RPC endpoint:</p>
+<pre><code>claude mcp add solana -e SOLANA_RPC_URL="https://mainnet.helius-rpc.com/?api-key=YOUR_KEY" -- npx -y github:blixvip/solana-readonly-mcp</code></pre>
+<p>Check it is connected:</p>
+<pre><code>claude mcp list</code></pre>
+<p>It should show <code>solana</code> with a check mark. Inside a session, <code>/mcp</code> lists the server and its tools. By default <code>claude mcp add</code> registers the server for the current project only; add <code>-s user</code> to have it in every project.</p>
+<h2>Claude Desktop: one JSON block</h2>
+<p>Open Settings → Developer → Edit Config. That opens <code>claude_desktop_config.json</code>. Add:</p>
+<pre data-config="claude-desktop"><code>{
+  "mcpServers": {
+    "solana": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "github:blixvip/solana-readonly-mcp"
+      ],
+      "env": {
+        "SOLANA_RPC_URL": "https://api.mainnet-beta.solana.com"
+      }
+    }
+  }
+}</code></pre>
+<p>If the file already has an <code>mcpServers</code> object, add the <code>solana</code> entry inside it. Restart Claude Desktop fully (quit from the tray or menu bar, not just the window).</p>
+<h3>Windows: "spawn npx ENOENT"</h3>
+<p>On Windows, <code>npx</code> is a <code>.cmd</code> script and some clients cannot start it directly. Run it through <code>cmd</code>:</p>
+<pre data-config="claude-desktop-windows"><code>{
+  "mcpServers": {
+    "solana": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "github:blixvip/solana-readonly-mcp"
+      ],
+      "env": {
+        "SOLANA_RPC_URL": "https://api.mainnet-beta.solana.com"
+      }
+    }
+  }
+}</code></pre>
+<h2>Use your own RPC endpoint</h2>
+<p>The default is the Solana Foundation's free public endpoint, <code>https://api.mainnet-beta.solana.com</code>. It is rate limited and refuses <code>getTokenLargestAccounts</code>, so <code>get_largest_token_holders</code> fails there. The free plans of Helius, QuickNode, Alchemy and Triton serve everything; put the URL with its key in <code>SOLANA_RPC_URL</code>. Devnet works too: <code>https://api.devnet.solana.com</code>. The server never prints the URL, only its host.</p>
+<h2>What to ask</h2>
+<div class="wrap"><table><tr><th>You ask</th><th>Claude calls</th></tr>
+<tr><td>"How much SOL is in JUP6Lkb...?"</td><td><code>get_balance</code></td></tr>
+<tr><td>"What tokens does this wallet hold?"</td><td><code>get_token_accounts</code></td></tr>
+<tr><td>"Why did this transaction fail? 5eJQVYWM..."</td><td><code>get_transaction</code></td></tr>
+<tr><td>"Can the dev of this mint still mint more or freeze accounts?"</td><td><code>get_token_supply_and_authorities</code></td></tr>
+<tr><td>"What priority fee are swaps through this pool paying?"</td><td><code>get_priority_fees</code></td></tr>
+<tr><td>"Is my RPC healthy?"</td><td><code>get_slot_and_health</code></td></tr></table></div>
+<p>Because every tool carries <code>readOnlyHint: true</code>, Claude can mark them as safe to run without asking you each time.</p>
+<h2>Test it without Claude</h2>
+<p>If something does not work, check the server by hand. This sends the same two messages Claude sends first:</p>
+<pre><code>printf '%s\n' \
+  '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-06-18","capabilities":{},"clientInfo":{"name":"me","version":"0"}}}' \
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"get_slot_and_health","arguments":{}}}' \
+  | npx -y github:blixvip/solana-readonly-mcp</code></pre>
+<p>You get one JSON line per message on stdout. The second one holds the slot, epoch and node health. If this works and Claude still does not see the tools, the problem is the config file path or JSON syntax, not the server.</p>
+<h2>Why not a server that can trade?</h2>
+<p>Most Solana MCP servers are built to sign: their setup asks for a private key in an environment variable. For looking things up you do not need that, and a model with a key can be talked into spending it. A read-only server cannot send anything, whatever the prompt says. When you need to trade, do it yourself.</p>
+<h2>Limits to know</h2>
+<ul>
+<li><strong>Priority fees are floors.</strong> The RPC reports the lowest fee that landed per block, so zeros are normal. For a real estimate see <a href="https://blixvip.github.io/solana-priority-fee/">solana-priority-fee</a>.</li>
+<li><strong>Largest holders are token accounts, not wallets.</strong> Pools and bonding curves show up as big holders. <a href="https://blixvip.github.io/sol-holders/">sol-holders</a> groups by wallet.</li>
+<li><strong>stdio only.</strong> It runs on your machine. There is no hosted HTTP version of this server yet.</li>
+</ul>
+</article>
+<div class="box"><h2>Want it done for you?</h2>
+<p>This is the small, open version. <a href="https://blixvip.com">Blix</a> is the AI-powered Solana memecoin terminal it comes from: every pump.fun launch live, AI coin ratings, narratives, wallet and X tracking, and one-click trading with 0% fees. There is a <a href="https://blixvip.com/api">public API</a> and an <a href="https://blixvip.com/mcp">MCP server</a> too.</p>
+<p><a class="btn main" href="https://blixvip.com">Start trading at blixvip.com</a><a class="btn" href="https://discord.gg/grokbot">Join the Discord</a></p></div>
+<h2>Help build it</h2>
+<p>solana-readonly-mcp is open source and takes pull requests. There are <a href="https://github.com/blixvip/solana-readonly-mcp/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22">good first issues</a> with step-by-step instructions, and setup is <code>git clone</code> and <code>npm test</code>. If it helped, a <a href="https://github.com/blixvip/solana-readonly-mcp">star on GitHub</a> helps other developers find it.</p>
+<h2>More guides</h2>
+<div class="grid"><a class="card" href="solana-mcp-server-cursor-setup.html"><b>Solana MCP server for Cursor: setup</b><span>solana-readonly-mcp</span></a><a class="card" href="solana-mcp-server-vscode-windsurf.html"><b>Solana MCP server in VS Code and Windsurf: config files that work</b><span>solana-readonly-mcp</span></a><a class="card" href="https://blixvip.github.io/solana-priority-fee/what-is-a-good-solana-priority-fee.html"><b>What is a good Solana priority fee right now (and how to measure it)</b><span>solana-priority-fee</span></a><a class="card" href="https://blixvip.github.io/sol-holders/solana-token-top-10-holders-percentage.html"><b>How to calculate a Solana token's top 10 holders percentage</b><span>sol-holders</span></a><a class="card" href="https://blixvip.github.io/solana-rpc-pool/fix-solana-rpc-429-too-many-requests.html"><b>How to stop Solana RPC 429 errors (Too Many Requests)</b><span>solana-rpc-pool</span></a></div>
+<footer>Written by the <a href="https://blixvip.com">Blix</a> team. Code is MIT licensed. <a href="https://github.com/blixvip">github.com/blixvip</a> · <a href="https://discord.gg/grokbot">discord.gg/grokbot</a> · <a href="https://blixvip.github.io/">All tools and guides</a></footer>
+</main>
+</body>
+</html>

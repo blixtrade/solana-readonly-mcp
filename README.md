@@ -10,7 +10,7 @@
 
 <a href="https://blixvip.com"><img src="assets/blix-hero.jpg" width="100%" alt="BLIX: AI-powered Solana memecoin terminal. Trade memes first."></a>
 
-**[Start trading at blixvip.com →](https://blixvip.com)** &nbsp;·&nbsp; [Public API](https://blixvip.com/api) &nbsp;·&nbsp; [MCP server](https://blixvip.com/mcp) &nbsp;·&nbsp; [Discord](https://discord.gg/grokbot)
+**[Start trading at blixvip.com →](https://blixvip.com)** &nbsp;·&nbsp; [Website + guides](https://blixvip.github.io/solana-readonly-mcp/) &nbsp;·&nbsp; [Public API](https://blixvip.com/api) &nbsp;·&nbsp; [MCP server](https://blixvip.com/mcp) &nbsp;·&nbsp; [Discord](https://discord.gg/grokbot)
 
 Built by the team behind **[Blix](https://blixvip.com)**, the 0% fee Solana memecoin terminal. Our own agents read the chain all day; this is the small, keyless part of that, open for yours.
 
@@ -102,6 +102,26 @@ In `~/.cursor/mcp.json` (all projects) or `.cursor/mcp.json` (one project):
   }
 }
 ```
+
+### VS Code and Windsurf
+
+VS Code (`.vscode/mcp.json`) uses a `servers` key and a `type` field; Windsurf (`~/.codeium/windsurf/mcp_config.json`) uses the `mcpServers` block shown above for Cursor. One-liner for VS Code:
+
+```bash
+code --add-mcp '{"name":"solana","type":"stdio","command":"npx","args":["-y","github:blixvip/solana-readonly-mcp"]}'
+```
+
+Full configs, including one that asks for your RPC key instead of storing it in the file: [Solana MCP server in VS Code and Windsurf](https://blixvip.github.io/solana-readonly-mcp/solana-mcp-server-vscode-windsurf.html).
+
+### Guides
+
+- [How to give Claude access to Solana data with MCP](https://blixvip.github.io/solana-readonly-mcp/give-claude-access-to-solana-data-mcp.html)
+- [Solana MCP server for Cursor: setup](https://blixvip.github.io/solana-readonly-mcp/solana-mcp-server-cursor-setup.html)
+- [Solana MCP server in VS Code and Windsurf](https://blixvip.github.io/solana-readonly-mcp/solana-mcp-server-vscode-windsurf.html)
+
+### MCP Registry
+
+[`server.json`](server.json) describes this server in the format of the [official MCP Registry](https://github.com/modelcontextprotocol/registry) (schema 2025-12-11). It is not published there yet; that needs an npm release first ([roadmap](https://github.com/blixvip/solana-readonly-mcp/issues?q=is%3Aissue+is%3Aopen+label%3Aecosystem)).
 
 ### Any other MCP client (generic stdio)
 
@@ -243,6 +263,11 @@ Bug reports, new read-only tools and fixes are welcome. Read [CONTRIBUTING.md](C
 - [solana-tx-parse](https://github.com/blixvip/solana-tx-parse): a fuller transaction explainer (fees, errors, transfers, v0/v1) as a library.
 - [solana-token-meta](https://github.com/blixvip/solana-token-meta): Metaplex and Token-2022 metadata, authorities and risk flags for a mint.
 - Blix also runs a hosted MCP server for memecoin market data at [blixvip.com/mcp](https://blixvip.com/mcp) (a BLIX-provided service, separate from this repo).
+
+## Good first issues
+
+New to the project? These are small, scoped tasks with step-by-step instructions (what to change, where, and when it is done):
+**[good first issues →](https://github.com/blixvip/solana-readonly-mcp/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)**. Bigger pieces, like registry listings and a Docker image, are under [help wanted](https://github.com/blixvip/solana-readonly-mcp/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22). Comment "I'll take this" on one before you start, and ask anything in [Discussions](https://github.com/blixvip/solana-readonly-mcp/discussions) or the [Discord](https://discord.gg/grokbot).
 
 ## Contributors
 

@@ -140,3 +140,49 @@ Health: unknown (getHealth RPC 429, rate limited)
 ## Known limitations
 
 See the README "Limitations" section: read-only by design, public RPC refuses `getTokenLargestAccounts` and rate-limits bursts (seen live on `getHealth`), priority fees are per-slot floors, largest holders are token accounts not wallets, no Metaplex metadata, stdio only, no automatic retries.
+
+## 6. Pages site, MCP Registry entry, editor configs (2026-11-17, second pass)
+
+Repo is now public, so the `github:` commands were run for real this time. Windows 11, Node v24.15.0, Git Bash.
+
+### `server.json` against the official schema
+
+Schema fetched from `https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json` (HTTP 200; the version the registry's own docs use in their npm example). Validated with ajv 8 + ajv-formats, installed in a temp folder (not a dependency of this repo):
+
+```
+server.json VALID against https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json
+```
+
+Sanity check of the validator: a copy with a 120-character description and no `transport` failed with `must NOT have more than 100 characters` and `must have required property 'transport'`. `test/server-json.test.js` (2 tests, offline) checks name = `package.json` `mcpName`, versions match `package.json` and `SERVER_VERSION`, description <= 100 chars, and that every env var listed is one `configFromEnv` reads. **Not published** to the registry: the registry only accepts packages from npm/PyPI/etc. with ownership proof (`mcpName`), and this package is not on npm yet.
+
+### Every config block in `docs/*.html`, launched as written
+
+A script pulled the 7 `<pre data-config>` blocks out of the three guide pages, `JSON.parse`d each one, and started the server exactly as the block says (command, args, env), sending `initialize` + `notifications/initialized` + `tools/list`. `${input:...}` (VS Code prompt) was replaced with an empty string, `YOUR_KEY` URLs with the public endpoint.
+
+```
+give-claude-access-to-solana-data-mcp.html#claude-desktop: JSON ok; launched "npx -y github:blixvip/solana-readonly-mcp" -> solana-readonly-mcp 1.0.1, protocol 2025-06-18, 9 tools, exit 0, 11688 ms
+give-claude-access-to-solana-data-mcp.html#claude-desktop-windows: JSON ok; launched "cmd /c npx -y github:blixvip/solana-readonly-mcp" -> solana-readonly-mcp 1.0.1, protocol 2025-06-18, 9 tools, exit 0, 5833 ms
+solana-mcp-server-cursor-setup.html#cursor: JSON ok (same entry as one already launched)
+solana-mcp-server-cursor-setup.html#cursor-windows: JSON ok (same entry as one already launched)
+solana-mcp-server-cursor-setup.html#cursor-own-rpc: JSON ok; launched "npx -y github:blixvip/solana-readonly-mcp" -> ... 9 tools, exit 0, 5534 ms
+solana-mcp-server-vscode-windsurf.html#vscode: JSON ok; launched "npx -y github:blixvip/solana-readonly-mcp" -> ... 9 tools, exit 0, 8093 ms; stderr: ... rpc api.mainnet-beta.solana.com
+solana-mcp-server-vscode-windsurf.html#windsurf: JSON ok (same entry as one already launched)
+7 config blocks checked
+```
+
+The VS Code run also shows that an empty `SOLANA_RPC_URL` (prompt left blank) falls back to the public endpoint, as the page says.
+
+### Shell snippets on the pages
+
+| Snippet | Result |
+|---|---|
+| `printf ... \| npx -y github:blixvip/solana-readonly-mcp` (landing + Claude guide) | `initialize` answered `2025-06-18`; `get_slot_and_health` returned slot 470717938, health `ok` |
+| `npx -y github:blixvip/solana-readonly-mcp --help` (Cursor guide) | printed usage |
+| `claude mcp add solana -- npx -y github:blixvip/solana-readonly-mcp` and the `-e SOLANA_RPC_URL=...` form, then `claude mcp list` | both `✔ Connected`; removed again with `claude mcp remove ... -s local` |
+| `npm install -g github:blixvip/solana-readonly-mcp` (Cursor guide), run with `--prefix` into a temp folder | installed; `solana-readonly-mcp --version` printed `1.0.1` |
+| Library snippet on the landing page | same code as `examples/library.js`; live output `{ address: 'JUP6Lkb...', lamports: 6987116527, sol: 6.987116527, slot: 470716396 }` |
+
+### Not verified in this pass
+
+- `code --add-mcp '...'`: not run, because it writes to the VS Code user profile and can open a window. Syntax is from VS Code's MCP configuration reference; the JSON inside it is the same entry launched above.
+- The configs were launched by this script, not loaded inside Claude Desktop, Cursor, VS Code or Windsurf themselves. File paths and top-level keys (`servers` + `type` for VS Code, `mcpServers` for the others, `~/.codeium/windsurf/mcp_config.json`, Devin Desktop's `~/.config/devin/mcp_config.json`) come from each product's docs as of 2026-11-17.

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana MCP server in VS Code and Windsurf: config files that work | Blix open source</title>
+<meta name="description" content="Copy-paste MCP configs for a read-only Solana server in VS Code (.vscode/mcp.json, code --add-mcp) and Windsurf (mcp_config.json), with the RPC key kept out of the file.">
+<link rel="canonical" href="https://blixvip.github.io/solana-readonly-mcp/solana-mcp-server-vscode-windsurf.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Solana MCP server in VS Code and Windsurf: config files that work | Blix open source">
+<meta property="og:description" content="Copy-paste MCP configs for a read-only Solana server in VS Code (.vscode/mcp.json, code --add-mcp) and Windsurf (mcp_config.json), with the RPC key kept out of the file.">
+<meta property="og:url" content="https://blixvip.github.io/solana-readonly-mcp/solana-mcp-server-vscode-windsurf.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/blixvip/solana-readonly-mcp/main/assets/blix-hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://raw.githubusercontent.com/blixvip/sol-holders/main/assets/blix-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana MCP server in VS Code and Windsurf: config files that work","description":"Copy-paste MCP configs for a read-only Solana server in VS Code (.vscode/mcp.json, code --add-mcp) and Windsurf (mcp_config.json), with the RPC key kept out of the file.","url":"https://blixvip.github.io/solana-readonly-mcp/solana-mcp-server-vscode-windsurf.html","datePublished":"2026-11-17","dateModified":"2026-11-17","author":{"@type":"Organization","name":"Blix","url":"https://blixvip.com"},"publisher":{"@type":"Organization","name":"Blix","url":"https://blixvip.com"},"about":{"@type":"SoftwareSourceCode","name":"solana-readonly-mcp","codeRepository":"https://github.com/blixvip/solana-readonly-mcp"}}</script>
+<style>
+:root{color-scheme:dark;--bg:#0a0a0b;--panel:#141416;--line:#26262a;--ink:#f3f3f5;--muted:#a0a0a8;--accent:#8fb4ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+main{max-width:780px;margin:0 auto;padding:32px 16px 64px}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px;margin-bottom:36px}nav .brand{font-weight:700;color:var(--ink);margin-right:auto}
+h1{font-size:clamp(28px,5.5vw,40px);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}h2{font-size:22px;margin:40px 0 12px}h3{font-size:18px;margin:28px 0 8px}
+.lead{font-size:19px;color:var(--muted);margin:0 0 28px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0 0 16px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}p code,li code,td code{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.wrap{overflow-x:auto;margin:0 0 16px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--panel)}
+ul,ol{padding-left:22px}li{margin:6px 0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:32px 0}.box h2{margin-top:0}
+.btn{display:inline-block;padding:10px 18px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-weight:600;margin:4px 8px 4px 0}.btn.main{background:var(--ink);color:#000;border-color:var(--ink)}.btn:hover{text-decoration:none;opacity:.9}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--ink)}.card:hover{text-decoration:none;border-color:#3a3a40}.card b{display:block;margin-bottom:4px}.card span{color:var(--muted);font-size:14px}
+footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<nav><a class="brand" href="https://blixvip.github.io/">BLIX open source</a><a href="https://blixvip.github.io/solana-readonly-mcp/">solana-readonly-mcp</a><a href="https://github.com/blixvip/solana-readonly-mcp">GitHub</a><a href="https://discord.gg/grokbot">Discord</a><a href="https://blixvip.com">blixvip.com</a></nav>
+<article>
+<h1>Solana MCP server in VS Code and Windsurf: config files that work</h1>
+<p class="lead">VS Code and Windsurf both run MCP servers for their agents, but they use different file names and different top-level keys. Here are working configs for a read-only Solana server in each, with the RPC key kept out of anything you commit.</p>
+<h2>VS Code (GitHub Copilot agent mode)</h2>
+<h3>Fastest: one command</h3>
+<pre><code>code --add-mcp '{"name":"solana","type":"stdio","command":"npx","args":["-y","github:blixvip/solana-readonly-mcp"]}'</code></pre>
+<p>This adds the server to your user profile, so it is available in every workspace. It uses the public RPC.</p>
+<h3>Per workspace: <code>.vscode/mcp.json</code></h3>
+<p>VS Code's file uses a <code>servers</code> key (not <code>mcpServers</code>) and a <code>type</code> on each server. The <code>inputs</code> block makes VS Code ask for the RPC URL the first time the server starts and store it securely, so the key is never written into the file and the file is safe to commit:</p>
+<pre data-config="vscode"><code>{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "solana-rpc-url",
+      "description": "Solana RPC URL (leave empty for the public mainnet endpoint)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "solana": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "github:blixvip/solana-readonly-mcp"
+      ],
+      "env": {
+        "SOLANA_RPC_URL": "${input:solana-rpc-url}"
+      }
+    }
+  }
+}</code></pre>
+<p>Leave the prompt empty to use the public mainnet endpoint. Start the server from the <code>Start</code> link VS Code shows above it in the file, or with <strong>MCP: List Servers</strong> in the Command Palette. Then open Copilot Chat in agent mode; the nine <code>solana</code> tools appear in the tools picker.</p>
+<p>Newer Copilot setups also read a workspace-root <code>.mcp.json</code> with the <code>mcpServers</code> layout shown below for Windsurf.</p>
+<h2>Windsurf</h2>
+<p>Windsurf reads <code>~/.codeium/windsurf/mcp_config.json</code> (on Windows, <code>%USERPROFILE%\.codeium\windsurf\mcp_config.json</code>). You can open it from the Cascade panel's MCP settings. It uses the same <code>mcpServers</code> layout as Claude Desktop and Cursor:</p>
+<pre data-config="windsurf"><code>{
+  "mcpServers": {
+    "solana": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "github:blixvip/solana-readonly-mcp"
+      ],
+      "env": {
+        "SOLANA_RPC_URL": "https://api.mainnet-beta.solana.com"
+      }
+    }
+  }
+}</code></pre>
+<p>On Windows, if the server fails to start with <code>ENOENT</code>, use <code>"command": "cmd"</code> and <code>"args": ["/c", "npx", "-y", "github:blixvip/solana-readonly-mcp"]</code>. Press refresh in the MCP panel after saving.</p>
+<p>Windsurf's editor is now sold as Devin Desktop. There, the user-level file is <code>~/.config/devin/mcp_config.json</code> and the project file is <code>.devin/mcp_config.json</code>; the <code>mcpServers</code> block above works unchanged.</p>
+<h2>Use your own RPC endpoint</h2>
+<p>The default is the Solana Foundation's free public endpoint, <code>https://api.mainnet-beta.solana.com</code>. It is rate limited and refuses <code>getTokenLargestAccounts</code>, so <code>get_largest_token_holders</code> fails there. The free plans of Helius, QuickNode, Alchemy and Triton serve everything; put the URL with its key in <code>SOLANA_RPC_URL</code>. Devnet works too: <code>https://api.devnet.solana.com</code>. The server never prints the URL, only its host.</p>
+<h2>Which key goes where</h2>
+<div class="wrap"><table><tr><th>Client</th><th>File</th><th>Top-level key</th></tr>
+<tr><td>VS Code</td><td><code>.vscode/mcp.json</code> or user <code>mcp.json</code></td><td><code>servers</code> (+ <code>type: "stdio"</code>)</td></tr>
+<tr><td>Windsurf</td><td><code>~/.codeium/windsurf/mcp_config.json</code></td><td><code>mcpServers</code></td></tr>
+<tr><td>Devin Desktop</td><td><code>~/.config/devin/mcp_config.json</code></td><td><code>mcpServers</code></td></tr>
+<tr><td>Cursor</td><td><code>~/.cursor/mcp.json</code></td><td><code>mcpServers</code></td></tr>
+<tr><td>Claude Desktop</td><td><code>claude_desktop_config.json</code></td><td><code>mcpServers</code></td></tr></table></div>
+<p>Pasting a Cursor config into VS Code is the most common reason the server "does nothing": VS Code ignores <code>mcpServers</code> in <code>.vscode/mcp.json</code>.</p>
+<h2>Using another editor?</h2>
+<p>Zed, JetBrains and others run stdio MCP servers too. A config page for them is an <a href="https://github.com/blixvip/solana-readonly-mcp/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22">open issue</a>; if you use one, a pull request with a tested config is very welcome.</p>
+</article>
+<div class="box"><h2>Want it done for you?</h2>
+<p>This is the small, open version. <a href="https://blixvip.com">Blix</a> is the AI-powered Solana memecoin terminal it comes from: every pump.fun launch live, AI coin ratings, narratives, wallet and X tracking, and one-click trading with 0% fees. There is a <a href="https://blixvip.com/api">public API</a> and an <a href="https://blixvip.com/mcp">MCP server</a> too.</p>
+<p><a class="btn main" href="https://blixvip.com">Start trading at blixvip.com</a><a class="btn" href="https://discord.gg/grokbot">Join the Discord</a></p></div>
+<h2>Help build it</h2>
+<p>solana-readonly-mcp is open source and takes pull requests. There are <a href="https://github.com/blixvip/solana-readonly-mcp/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22">good first issues</a> with step-by-step instructions, and setup is <code>git clone</code> and <code>npm test</code>. If it helped, a <a href="https://github.com/blixvip/solana-readonly-mcp">star on GitHub</a> helps other developers find it.</p>
+<h2>More guides</h2>
+<div class="grid"><a class="card" href="give-claude-access-to-solana-data-mcp.html"><b>How to give Claude access to Solana data with MCP</b><span>solana-readonly-mcp</span></a><a class="card" href="solana-mcp-server-cursor-setup.html"><b>Solana MCP server for Cursor: setup</b><span>solana-readonly-mcp</span></a><a class="card" href="https://blixvip.github.io/solana-priority-fee/what-is-a-good-solana-priority-fee.html"><b>What is a good Solana priority fee right now (and how to measure it)</b><span>solana-priority-fee</span></a><a class="card" href="https://blixvip.github.io/sol-holders/solana-token-top-10-holders-percentage.html"><b>How to calculate a Solana token's top 10 holders percentage</b><span>sol-holders</span></a><a class="card" href="https://blixvip.github.io/solana-rpc-pool/fix-solana-rpc-429-too-many-requests.html"><b>How to stop Solana RPC 429 errors (Too Many Requests)</b><span>solana-rpc-pool</span></a></div>
+<footer>Written by the <a href="https://blixvip.com">Blix</a> team. Code is MIT licensed. <a href="https://github.com/blixvip">github.com/blixvip</a> · <a href="https://discord.gg/grokbot">discord.gg/grokbot</a> · <a href="https://blixvip.github.io/">All tools and guides</a></footer>
+</main>
+</body>
+</html>

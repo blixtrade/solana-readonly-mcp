@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solana MCP server for Cursor: setup | Blix open source</title>
+<meta name="description" content="Add a read-only Solana MCP server to Cursor with mcp.json: global or per-project config, Windows fix, your own RPC key, and how to check the tools loaded. No private key needed.">
+<link rel="canonical" href="https://blixvip.github.io/solana-readonly-mcp/solana-mcp-server-cursor-setup.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Solana MCP server for Cursor: setup | Blix open source">
+<meta property="og:description" content="Add a read-only Solana MCP server to Cursor with mcp.json: global or per-project config, Windows fix, your own RPC key, and how to check the tools loaded. No private key needed.">
+<meta property="og:url" content="https://blixvip.github.io/solana-readonly-mcp/solana-mcp-server-cursor-setup.html">
+<meta property="og:image" content="https://raw.githubusercontent.com/blixvip/solana-readonly-mcp/main/assets/blix-hero.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="https://raw.githubusercontent.com/blixvip/sol-holders/main/assets/blix-icon.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Solana MCP server for Cursor: setup","description":"Add a read-only Solana MCP server to Cursor with mcp.json: global or per-project config, Windows fix, your own RPC key, and how to check the tools loaded. No private key needed.","url":"https://blixvip.github.io/solana-readonly-mcp/solana-mcp-server-cursor-setup.html","datePublished":"2026-11-17","dateModified":"2026-11-17","author":{"@type":"Organization","name":"Blix","url":"https://blixvip.com"},"publisher":{"@type":"Organization","name":"Blix","url":"https://blixvip.com"},"about":{"@type":"SoftwareSourceCode","name":"solana-readonly-mcp","codeRepository":"https://github.com/blixvip/solana-readonly-mcp"}}</script>
+<style>
+:root{color-scheme:dark;--bg:#0a0a0b;--panel:#141416;--line:#26262a;--ink:#f3f3f5;--muted:#a0a0a8;--accent:#8fb4ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+main{max-width:780px;margin:0 auto;padding:32px 16px 64px}
+nav{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14px;margin-bottom:36px}nav .brand{font-weight:700;color:var(--ink);margin-right:auto}
+h1{font-size:clamp(28px,5.5vw,40px);line-height:1.15;margin:0 0 12px;letter-spacing:-.02em}h2{font-size:22px;margin:40px 0 12px}h3{font-size:18px;margin:28px 0 8px}
+.lead{font-size:19px;color:var(--muted);margin:0 0 28px}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;overflow-x:auto;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;margin:0 0 16px}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.92em}p code,li code,td code{background:var(--panel);border:1px solid var(--line);border-radius:5px;padding:1px 5px}
+.wrap{overflow-x:auto;margin:0 0 16px}table{border-collapse:collapse;width:100%;font-size:15px}th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}th{background:var(--panel)}
+ul,ol{padding-left:22px}li{margin:6px 0}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:32px 0}.box h2{margin-top:0}
+.btn{display:inline-block;padding:10px 18px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font-weight:600;margin:4px 8px 4px 0}.btn.main{background:var(--ink);color:#000;border-color:var(--ink)}.btn:hover{text-decoration:none;opacity:.9}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}.card{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--ink)}.card:hover{text-decoration:none;border-color:#3a3a40}.card b{display:block;margin-bottom:4px}.card span{color:var(--muted);font-size:14px}
+footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<nav><a class="brand" href="https://blixvip.github.io/">BLIX open source</a><a href="https://blixvip.github.io/solana-readonly-mcp/">solana-readonly-mcp</a><a href="https://github.com/blixvip/solana-readonly-mcp">GitHub</a><a href="https://discord.gg/grokbot">Discord</a><a href="https://blixvip.com">blixvip.com</a></nav>
+<article>
+<h1>Solana MCP server for Cursor: setup</h1>
+<p class="lead">Cursor's agent can call MCP tools while it writes code. With a Solana MCP server it can check a mint's decimals, read an account's owner or look at a failed transaction instead of guessing. This is the setup for a read-only server that cannot sign anything.</p>
+<h2>1. Pick the config file</h2>
+<div class="wrap"><table><tr><th>File</th><th>Applies to</th></tr>
+<tr><td><code>~/.cursor/mcp.json</code></td><td>every project on this machine</td></tr>
+<tr><td><code>.cursor/mcp.json</code> in the project root</td><td>that project only (can be committed for the team)</td></tr></table></div>
+<p>On Windows <code>~</code> is <code>%USERPROFILE%</code>, so the global file is <code>C:\Users\&lt;you&gt;\.cursor\mcp.json</code>.</p>
+<h2>2. Add the server</h2>
+<pre data-config="cursor"><code>{
+  "mcpServers": {
+    "solana": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "github:blixvip/solana-readonly-mcp"
+      ],
+      "env": {
+        "SOLANA_RPC_URL": "https://api.mainnet-beta.solana.com"
+      }
+    }
+  }
+}</code></pre>
+<p>If the file already has an <code>mcpServers</code> object, add the <code>solana</code> entry next to the others. Node.js 20 or newer must be on your <code>PATH</code>. The first start downloads the package from GitHub, which takes a few seconds.</p>
+<h3>Windows</h3>
+<p>If Cursor shows the server as failed with an <code>ENOENT</code> error, start <code>npx</code> through <code>cmd</code>:</p>
+<pre data-config="cursor-windows"><code>{
+  "mcpServers": {
+    "solana": {
+      "command": "cmd",
+      "args": [
+        "/c",
+        "npx",
+        "-y",
+        "github:blixvip/solana-readonly-mcp"
+      ],
+      "env": {
+        "SOLANA_RPC_URL": "https://api.mainnet-beta.solana.com"
+      }
+    }
+  }
+}</code></pre>
+<h2>3. Check that it loaded</h2>
+<p>Open Cursor Settings and find the MCP section. The <code>solana</code> server should be enabled and list nine tools: <code>get_balance</code>, <code>get_token_accounts</code>, <code>get_account_info</code>, <code>get_transaction</code>, <code>get_signatures</code>, <code>get_token_supply_and_authorities</code>, <code>get_largest_token_holders</code>, <code>get_priority_fees</code> and <code>get_slot_and_health</code>. If it shows an error, run the server by hand in a terminal to see the message:</p>
+<pre><code>npx -y github:blixvip/solana-readonly-mcp --help</code></pre>
+<h2>4. Use your own RPC key (and keep it out of git)</h2>
+<p>The public endpoint is rate limited and refuses <code>getTokenLargestAccounts</code>. Put a provider URL with a key in <code>SOLANA_RPC_URL</code>, but only in the <strong>global</strong> <code>~/.cursor/mcp.json</code>, never in a project file you commit:</p>
+<pre data-config="cursor-own-rpc"><code>{
+  "mcpServers": {
+    "solana": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "github:blixvip/solana-readonly-mcp"
+      ],
+      "env": {
+        "SOLANA_RPC_URL": "https://mainnet.helius-rpc.com/?api-key=YOUR_KEY"
+      }
+    }
+  }
+}</code></pre>
+<p>Two more settings exist: <code>SOLANA_MCP_TIMEOUT_MS</code> (default 15000) and <code>SOLANA_MCP_RPS</code>, the most requests per second the server sends (default 8). Lower <code>SOLANA_MCP_RPS</code> if you keep hitting 429s on a free plan.</p>
+<h2>Prompts that work well in Cursor</h2>
+<ul>
+<li>"Read the mint <code>EPjFWdd5...</code> and use its real decimals in this conversion function."</li>
+<li>"This transaction failed in my tests: <code>5eJQVYWM...</code>. Read it and tell me which instruction failed and why."</li>
+<li>"Which program owns account <code>58oQChx4...</code>? Write a type for its data."</li>
+<li>"What priority fee are swaps through this pool paying right now? Use that as the default in this code."</li>
+</ul>
+<h2>Safety</h2>
+<p>The server has no key setting and refuses every RPC method that is not a read, so an agent running in auto mode cannot send a transaction through it. It can read anything public on chain, which is the point. The RPC URL is never printed, so a key in it does not end up in the chat or in logs.</p>
+<h2>Troubleshooting</h2>
+<ul>
+<li><strong>"Too many requests" or HTTP 429:</strong> the public RPC is throttling you. Use a keyed endpoint.</li>
+<li><strong>"refused getTokenLargestAccounts":</strong> same cause; the public endpoint does not serve that method.</li>
+<li><strong>Nothing happens on first start:</strong> <code>npx</code> is downloading. Give it a few seconds, or install once with <code>npm install -g github:blixvip/solana-readonly-mcp</code> and set <code>"command": "solana-readonly-mcp"</code> with no args.</li>
+</ul>
+</article>
+<div class="box"><h2>Want it done for you?</h2>
+<p>This is the small, open version. <a href="https://blixvip.com">Blix</a> is the AI-powered Solana memecoin terminal it comes from: every pump.fun launch live, AI coin ratings, narratives, wallet and X tracking, and one-click trading with 0% fees. There is a <a href="https://blixvip.com/api">public API</a> and an <a href="https://blixvip.com/mcp">MCP server</a> too.</p>
+<p><a class="btn main" href="https://blixvip.com">Start trading at blixvip.com</a><a class="btn" href="https://discord.gg/grokbot">Join the Discord</a></p></div>
+<h2>Help build it</h2>
+<p>solana-readonly-mcp is open source and takes pull requests. There are <a href="https://github.com/blixvip/solana-readonly-mcp/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22good%20first%20issue%22">good first issues</a> with step-by-step instructions, and setup is <code>git clone</code> and <code>npm test</code>. If it helped, a <a href="https://github.com/blixvip/solana-readonly-mcp">star on GitHub</a> helps other developers find it.</p>
+<h2>More guides</h2>
+<div class="grid"><a class="card" href="give-claude-access-to-solana-data-mcp.html"><b>How to give Claude access to Solana data with MCP</b><span>solana-readonly-mcp</span></a><a class="card" href="solana-mcp-server-vscode-windsurf.html"><b>Solana MCP server in VS Code and Windsurf: config files that work</b><span>solana-readonly-mcp</span></a><a class="card" href="https://blixvip.github.io/solana-priority-fee/what-is-a-good-solana-priority-fee.html"><b>What is a good Solana priority fee right now (and how to measure it)</b><span>solana-priority-fee</span></a><a class="card" href="https://blixvip.github.io/sol-holders/solana-token-top-10-holders-percentage.html"><b>How to calculate a Solana token's top 10 holders percentage</b><span>sol-holders</span></a><a class="card" href="https://blixvip.github.io/solana-rpc-pool/fix-solana-rpc-429-too-many-requests.html"><b>How to stop Solana RPC 429 errors (Too Many Requests)</b><span>solana-rpc-pool</span></a></div>
+<footer>Written by the <a href="https://blixvip.com">Blix</a> team. Code is MIT licensed. <a href="https://github.com/blixvip">github.com/blixvip</a> · <a href="https://discord.gg/grokbot">discord.gg/grokbot</a> · <a href="https://blixvip.github.io/">All tools and guides</a></footer>
+</main>
+</body>
+</html>

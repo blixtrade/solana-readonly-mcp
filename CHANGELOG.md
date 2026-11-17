@@ -2,6 +2,13 @@
 
 All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `server.json` for the official MCP Registry (schema 2025-12-11) and `mcpName` in `package.json`; a test keeps both in step with the package version.
+- GitHub Pages site in `docs/` (https://blixvip.github.io/solana-readonly-mcp/) with setup guides for Claude, Cursor, VS Code and Windsurf.
+
 ## [1.0.1] - 2026-11-17
 
 ### Fixed
