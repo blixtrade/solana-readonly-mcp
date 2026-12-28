@@ -1,29 +1,19 @@
 # solana-readonly-mcp
 
-**Solana MCP server for Claude, Cursor and AI agents. Read-only.** Lets Claude, Cursor or any Model Context Protocol client look up balances, token holdings, transactions, mints and fees on Solana. It holds no keys and cannot sign. Zero dependencies.
+Read-only Solana MCP server for Claude, Cursor, VS Code, and other Model Context Protocol clients. Looks up balances, token accounts, transactions, mint authorities, largest holders, and priority fees against any Solana RPC. Zero dependencies, no private keys, no signing code.
 
-![dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
-![node: 20+](https://img.shields.io/badge/node-20%2B-blue)
 [![license: MIT](https://img.shields.io/badge/license-MIT-black)](LICENSE)
-[![Discord](https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white)](https://discord.gg/grokbot)
-[![GitHub stars](https://img.shields.io/github/stars/blixvip/solana-readonly-mcp?style=social)](https://github.com/blixvip/solana-readonly-mcp/stargazers)
+![node: 20+](https://img.shields.io/badge/node-20%2B-blue)
+![dependencies: 0](https://img.shields.io/badge/dependencies-0-brightgreen)
 
-<a href="https://blixvip.com"><img src="assets/blix-hero.jpg" width="100%" alt="BLIX: AI-powered Solana memecoin terminal. Trade memes first."></a>
+## Safety model
 
-**[Start trading at blixvip.com →](https://blixvip.com)** &nbsp;·&nbsp; [Website + guides](https://blixvip.github.io/solana-readonly-mcp/) &nbsp;·&nbsp; [Public API](https://blixvip.com/api) &nbsp;·&nbsp; [MCP server](https://blixvip.com/mcp) &nbsp;·&nbsp; [Discord](https://discord.gg/grokbot)
+- **No private keys or signing.** There is no key env var, wallet loader, or transaction builder.
+- **Hard read-only RPC allowlist.** The client rejects any method outside [`READ_ONLY_METHODS`](src/rpc.js) before sending a request (`sendTransaction`, `simulateTransaction`, and `requestAirdrop` are blocked and covered by tests).
+- **Explicit MCP annotations.** Every tool declares `readOnlyHint: true`.
+- **Redacted RPC URLs.** Logs and errors print only the hostname, keeping API keys out of model context.
 
-Built by the team behind **[Blix](https://blixvip.com)**, the 0% fee Solana memecoin terminal. Our own agents read the chain all day; this is the small, keyless part of that, open for yours.
-
-If solana-readonly-mcp saves you time, **[give it a ⭐](https://github.com/blixvip/solana-readonly-mcp)**. It helps other Solana developers find it.
-
-> ## Safety model: read-only, no keys
->
-> - **No private key goes in, so nothing can be signed.** There is no key setting, no wallet file, no signing code.
-> - **The RPC client sends only read methods.** It refuses anything outside a fixed list (`getBalance`, `getAccountInfo`, `getTransaction`, ... see [`READ_ONLY_METHODS`](src/rpc.js)) before a request is made. `sendTransaction`, `simulateTransaction` and `requestAirdrop` cannot be sent. A test checks every method the server sends against that list.
-> - **Every tool is marked `readOnlyHint: true`**, so MCP clients can let the model call them without asking you each time.
-> - **The RPC URL is never printed.** Errors and logs show the host only, so an API key in the URL stays out of the chat.
->
-> The model can still read anything public on chain. That is the point; it also means it will see any address you ask about.
+The model can read any public on-chain state for addresses you pass in.
 
 ## The problem
 
@@ -253,27 +243,17 @@ This one is narrower on purpose: no key, no signing, no dependencies, nine looku
 
 ## Contributing
 
-Bug reports, new read-only tools and fixes are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md), and come say hi in the **[Discord](https://discord.gg/grokbot)** before starting something big. `npm test` runs everything offline against fixtures captured from mainnet.
+Issues and pull requests are welcome. Run `npm test` (offline, against captured mainnet fixtures) before opening a PR. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-## Related projects
+## Related packages
 
-- [sol-holders](https://github.com/blixvip/sol-holders): top holders of a token grouped by wallet, with pools and bonding curves taken out.
-- [pump-curve](https://github.com/blixvip/pump-curve): read a pump.fun bonding curve: price, market cap, progress, migration.
-- [solana-rpc-pool](https://github.com/blixvip/solana-rpc-pool): spread RPC calls across several endpoints and keys, with failover.
-- [solana-tx-parse](https://github.com/blixvip/solana-tx-parse): a fuller transaction explainer (fees, errors, transfers, v0/v1) as a library.
-- [solana-token-meta](https://github.com/blixvip/solana-token-meta): Metaplex and Token-2022 metadata, authorities and risk flags for a mint.
-- Blix also runs a hosted MCP server for memecoin market data at [blixvip.com/mcp](https://blixvip.com/mcp) (a BLIX-provided service, separate from this repo).
+- [solana-tx-parse](https://github.com/blixvip/solana-tx-parse) — transaction parser (fees, errors, transfers, v0/v1)
+- [solana-token-meta](https://github.com/blixvip/solana-token-meta) — SPL + Token-2022 metadata, authorities, and risk flags
+- [solana-priority-fee](https://github.com/blixvip/solana-priority-fee) — pool-scoped priority fee percentiles and Compute Budget bytes
+- [solana-rpc-pool](https://github.com/blixvip/solana-rpc-pool) — multi-endpoint RPC rate limiter and failover
+- [sol-holders](https://github.com/blixvip/sol-holders) — wallet-grouped token holder distribution
 
-## Good first issues
-
-New to the project? These are small, scoped tasks with step-by-step instructions (what to change, where, and when it is done):
-**[good first issues →](https://github.com/blixvip/solana-readonly-mcp/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22)**. Bigger pieces, like registry listings and a Docker image, are under [help wanted](https://github.com/blixvip/solana-readonly-mcp/issues?q=is%3Aissue+is%3Aopen+label%3A%22help+wanted%22). Comment "I'll take this" on one before you start, and ask anything in [Discussions](https://github.com/blixvip/solana-readonly-mcp/discussions) or the [Discord](https://discord.gg/grokbot).
-
-## Contributors
-
-Every merged pull request is credited in the release notes. Pick a [good first issue](https://github.com/blixvip/solana-readonly-mcp/issues?q=is%3Aissue+is%3Aopen+label%3A%22good+first+issue%22) or say hi in the [Discord](https://discord.gg/grokbot).
-
-<a href="https://github.com/blixvip/solana-readonly-mcp/graphs/contributors"><img src="https://contrib.rocks/image?repo=blixvip/solana-readonly-mcp" alt="Contributors to solana-readonly-mcp"></a>
+Extracted from the read layer of [Blix](https://blixvip.com/trade/). This package has no dependency on Blix services.
 
 ## License
 
