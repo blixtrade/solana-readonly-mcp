@@ -105,9 +105,9 @@ export function createRpc(options = {}) {
   let id = 0;
 
   /**
-   * @param {string} method @param {any[]} [params] @param {{ signal?: AbortSignal }} [opts]
+   * @param {string} method @param {any[]} [params] @param {{ signal?: AbortSignal, preserveMaximumFee?: boolean }} [opts]
    */
-  async function call(method, params = [], { signal } = {}) {
+  async function call(method, params = [], { signal, preserveMaximumFee = false } = {}) {
     if (!ALLOWED.has(method)) throw new RpcError(`refused: ${method} is not a read-only method this server allows`, { method });
     await limit(signal);
     const timer = timeoutSignal(timeoutMs);
@@ -132,7 +132,17 @@ export function createRpc(options = {}) {
       timer.clear();
     }
     let body = null;
-    try { body = JSON.parse(text); } catch { /* not JSON */ }
+    try {
+      // The parsed mint's maximumFee is a u64. Quoting only unsafe integer
+      // values before JSON.parse avoids rounding them on Node 20 as well.
+      // Match complete JSON string tokens so quoted text is never rewritten.
+      const source = preserveMaximumFee && method === "getAccountInfo"
+        ? text.replace(/("(?:\\[\s\S]|[^"\\])*")(\s*:\s*)(-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?)|"(?:\\[\s\S]|[^"\\])*"/g, (match, key, colon, value) =>
+          key && JSON.parse(key) === "maximumFee" && /^\d+$/.test(value) && !Number.isSafeInteger(Number(value))
+            ? key + colon + JSON.stringify(value) : match)
+        : text;
+      body = JSON.parse(source);
+    } catch { /* not JSON */ }
     if (body && body.error) {
       const { code, message, data } = body.error;
       throw new RpcError(`${method}: RPC error ${code}: ${message}`, { method, code, status, data });

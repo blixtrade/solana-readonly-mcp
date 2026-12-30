@@ -71,7 +71,7 @@ export function percentile(sorted, p) {
  * Account metadata without downloading the data, then jsonParsed data only when the owner is one the RPC can
  * parse and the account is small. Returns null when the account does not exist.
  */
-async function fetchAccount(rpc, address, signal) {
+async function fetchAccount(rpc, address, signal, preserveMaximumFee = false) {
   const head = await rpc.call("getAccountInfo", [address, { encoding: "base64", dataSlice: { offset: 0, length: 0 }, commitment: COMMITMENT }], { signal });
   const v = head?.value;
   if (!v) return { slot: head?.context?.slot ?? null, account: null };
@@ -81,7 +81,7 @@ async function fetchAccount(rpc, address, signal) {
   if (space && PARSEABLE_OWNERS.has(v.owner)) {
     if (space > MAX_PARSED_BYTES) parseNote = `data is ${space} bytes; not parsed (limit ${MAX_PARSED_BYTES})`;
     else {
-      const full = await rpc.call("getAccountInfo", [address, { encoding: "jsonParsed", commitment: COMMITMENT }], { signal });
+      const full = await rpc.call("getAccountInfo", [address, { encoding: "jsonParsed", commitment: COMMITMENT }], { signal, ...(preserveMaximumFee ? { preserveMaximumFee: true } : {}) });
       const d = full?.value?.data;
       if (d && !Array.isArray(d) && d.parsed) parsed = { program: d.program ?? null, type: d.parsed.type ?? null, info: d.parsed.info ?? null };
       else parseNote = "the RPC returned no parsed form for this account";
@@ -252,11 +252,14 @@ export const TOOLS = [
       mintAuthorityRevoked: bool(), freezeAuthorityRevoked: bool(), isInitialized: bool(),
       extensions: arr(str()),
       metadata: nullable(obj({ name: nullable(str()), symbol: nullable(str()), uri: nullable(str()), updateAuthority: nullable(str()) })),
-      permanentDelegate: nullable(str()), transferFeeBasisPoints: nullable(int()), transferHookProgramId: nullable(str()), closeAuthority: nullable(str()),
+      permanentDelegate: nullable(str()), transferFeeBasisPoints: nullable(int()),
+      transferFeeMaximum: nullable(str("Raw maximum fee in base units")),
+      transferFeeScheduled: nullable(obj({ epoch: int(), basisPoints: int(), maximum: str("Raw maximum fee in base units") })),
+      transferHookProgramId: nullable(str()), closeAuthority: nullable(str()),
     }),
     async handler({ mint }, { rpc, signal }) {
       assertAddress(mint, "mint");
-      const { account, parsed } = await fetchAccount(rpc, mint, signal);
+      const { account, parsed } = await fetchAccount(rpc, mint, signal, true);
       if (!account) throw new InvalidInputError(`mint: no account exists at ${mint}`);
       if (account.owner !== TOKEN_PROGRAM && account.owner !== TOKEN_2022_PROGRAM) throw new InvalidInputError(`mint: ${mint} is owned by ${programName(account.owner) ?? account.owner}, not a token program, so it is not a mint`);
       if (!parsed || parsed.type !== "mint") throw new InvalidInputError(`mint: ${mint} is a token-program account of type "${parsed?.type ?? "unknown"}", not a mint${parsed?.type === "account" ? ` (its mint is ${parsed.info?.mint})` : ""}`);
@@ -265,6 +268,26 @@ export const TOOLS = [
       const find = (name) => ext.find((e) => e.extension === name)?.state ?? null;
       const md = find("tokenMetadata");
       const fee = find("transferFeeConfig");
+      let currentFee = null;
+      let scheduledFee = null;
+      if (fee) {
+        const { epoch: currentEpoch } = await rpc.call("getEpochInfo", [{ commitment: COMMITMENT }], { signal });
+        const newer = fee.newerTransferFee;
+        const older = fee.olderTransferFee;
+        if (!Number.isSafeInteger(currentEpoch) || !Number.isSafeInteger(newer?.epoch) || !older) {
+          throw new RpcError("Invalid transfer fee epoch information", { method: "getEpochInfo" });
+        }
+        const feeInfo = (value) => {
+          const maximum = value.maximumFee;
+          if (!(typeof maximum === "string" && /^\d+$/.test(maximum)) && !(Number.isSafeInteger(maximum) && maximum >= 0)) {
+            throw new RpcError("Invalid or imprecise transfer fee maximum", { method: "getAccountInfo" });
+          }
+          return { epoch: value.epoch, basisPoints: value.transferFeeBasisPoints, maximum: String(maximum) };
+        };
+        const active = currentEpoch >= newer.epoch;
+        currentFee = feeInfo(active ? newer : older);
+        if (!active) scheduledFee = feeInfo(newer);
+      }
       return {
         mint, program: account.owner === TOKEN_PROGRAM ? "spl-token" : "spl-token-2022", decimals: i.decimals,
         supply: String(i.supply), uiSupply: formatUnits(BigInt(i.supply), i.decimals),
@@ -273,7 +296,9 @@ export const TOOLS = [
         extensions: ext.map((e) => e.extension),
         metadata: md ? { name: md.name ?? null, symbol: md.symbol ?? null, uri: md.uri ?? null, updateAuthority: md.updateAuthority ?? null } : null,
         permanentDelegate: find("permanentDelegate")?.delegate ?? null,
-        transferFeeBasisPoints: fee ? (fee.newerTransferFee?.transferFeeBasisPoints ?? null) : null,
+        transferFeeBasisPoints: currentFee?.basisPoints ?? null,
+        transferFeeMaximum: currentFee?.maximum ?? null,
+        transferFeeScheduled: scheduledFee,
         transferHookProgramId: find("transferHook")?.programId ?? null,
         closeAuthority: find("mintCloseAuthority")?.closeAuthority ?? null,
       };
