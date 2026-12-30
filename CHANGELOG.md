@@ -9,6 +9,10 @@ All notable changes to this project are documented here. The format follows [Kee
 - `server.json` for the official MCP Registry (schema 2025-12-11) and `mcpName` in `package.json`; a test keeps both in step with the package version.
 - GitHub Pages site in `docs/` (https://blixvip.github.io/solana-readonly-mcp/) with setup guides for Claude, Cursor, VS Code and Windsurf.
 
+### Fixed
+
+- Report the active Token-2022 transfer fee for the current epoch, the exact raw maximum fee, and any scheduled change (#18).
+
 ## [1.0.2] - 2026-11-17
 
 ### Added

@@ -57,7 +57,7 @@ export interface RpcOptions {
 
 export interface Rpc {
   /** Sends one JSON-RPC call. Rejects for any method not in READ_ONLY_METHODS. */
-  call<T = any>(method: string, params?: unknown[], opts?: { signal?: AbortSignal }): Promise<T>;
+  call<T = any>(method: string, params?: unknown[], opts?: { signal?: AbortSignal; preserveMaximumFee?: boolean }): Promise<T>;
   /** Host part of the RPC URL, safe to print. */
   host: string;
   rpcUrl: string;
@@ -69,12 +69,35 @@ export interface ServerOptions extends RpcOptions {
   rpc?: Pick<Rpc, "call" | "host">;
 }
 
+export interface TokenSupplyAndAuthoritiesResult {
+  mint: string;
+  program: "spl-token" | "spl-token-2022";
+  decimals: number;
+  supply: string;
+  uiSupply: string;
+  mintAuthority: string | null;
+  freezeAuthority: string | null;
+  mintAuthorityRevoked: boolean;
+  freezeAuthorityRevoked: boolean;
+  isInitialized: boolean;
+  extensions: string[];
+  metadata: { name: string | null; symbol: string | null; uri: string | null; updateAuthority: string | null } | null;
+  permanentDelegate: string | null;
+  transferFeeBasisPoints: number | null;
+  /** Active fee cap in raw base units. */
+  transferFeeMaximum: string | null;
+  transferFeeScheduled: { epoch: number; basisPoints: number; maximum: string } | null;
+  transferHookProgramId: string | null;
+  closeAuthority: string | null;
+}
+
 export interface McpServer {
   /** Handle one parsed message or a batch. Resolves to the response, or null when nothing should be sent. */
   handleMessage(msg: unknown): Promise<JsonRpcResponse | JsonRpcResponse[] | null>;
   /** Handle one line of newline-delimited JSON. Resolves to the line to write back, or null. */
   handleLine(line: string): Promise<string | null>;
   /** Run a tool directly. Bad arguments and RPC failures resolve with isError: true; an unknown name rejects. */
+  callTool(name: "get_token_supply_and_authorities", args: { mint: string }, opts?: { signal?: AbortSignal }): Promise<ToolResult<TokenSupplyAndAuthoritiesResult>>;
   callTool(name: ToolName | string, args?: Record<string, unknown>, opts?: { signal?: AbortSignal }): Promise<ToolResult>;
   readonly protocolVersion: string | null;
   readonly initialized: boolean;

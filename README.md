@@ -30,7 +30,7 @@ Nine tools, each with a JSON Schema for its input and (on protocol 2025-06-18) f
 | `get_account_info` | Owner program, lamports, executable, data size, and the parsed data when the RPC can parse it | `getAccountInfo` ×1–2 |
 | `get_transaction` | Status and error, fee, fee payer, signers, programs invoked, SOL and token balance changes | `getTransaction` |
 | `get_signatures` | Recent signatures for an address, newest first, up to 50, pageable with `before` | `getSignaturesForAddress` |
-| `get_token_supply_and_authorities` | Supply, decimals, mint and freeze authority (revoked or not), Token-2022 extensions and metadata | `getAccountInfo` ×1–2 |
+| `get_token_supply_and_authorities` | Supply, decimals, mint and freeze authority (revoked or not), Token-2022 extensions and metadata, active and scheduled transfer fees | `getAccountInfo` ×1–2; `getEpochInfo` only with a transfer-fee extension |
 | `get_largest_token_holders` | The 20 largest token accounts of a mint with share of supply | `getTokenLargestAccounts`, `getTokenSupply` |
 | `get_priority_fees` | Recent priority fees as min / median / p75 / p90 / max | `getRecentPrioritizationFees` |
 | `get_slot_and_health` | Slot, block height, epoch progress, node version, health | `getEpochInfo`, `getVersion`, `getHealth` |
