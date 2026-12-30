@@ -146,3 +146,54 @@ describe("configFromEnv", () => {
     assert.throws(() => configFromEnv({ SOLANA_RPC_URL: "not a url" }), /not a valid URL/);
   });
 });
+
+describe("current Token-2022 transfer fee (#18)", () => {
+  const PYUSD = "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo";
+  const feeFixture = () => {
+    const f = fixture("getAccountInfo-pyusd").body.result;
+    const fee = f.value.data.parsed.info.extensions.find(e => e.extension === "transferFeeConfig").state;
+    fee.olderTransferFee = { epoch: 1000, transferFeeBasisPoints: 0, maximumFee: 0 };
+    fee.newerTransferFee = { epoch: 1091, transferFeeBasisPoints: 500, maximumFee: "18446744073709551615" };
+    return f;
+  };
+  test("uses the current fee before and at or after the activation epoch", async () => {
+    for (const epoch of [1089, 1091, 1092]) {
+      const seen = [];
+      const s = createServer({ rpc: { host: "fake", call: async (method) => {
+        seen.push(method);
+        if (method === "getAccountInfo") return feeFixture();
+        if (method === "getEpochInfo") return { epoch };
+        throw new Error("Unexpected mocked method: " + method);
+      } } });
+      const r = await s.callTool("get_token_supply_and_authorities", { mint: PYUSD });
+      assert.notEqual(r.isError, true, r.content[0].text);
+      const result = JSON.parse(r.content[0].text);
+      assert.equal(result.transferFeeBasisPoints, epoch < 1091 ? 0 : 500);
+      assert.equal(result.transferFeeMaximum, epoch < 1091 ? "0" : "18446744073709551615");
+      assert.deepEqual(result.transferFeeScheduled, epoch < 1091 ? { epoch: 1091, basisPoints: 500, maximum: "18446744073709551615" } : null);
+      assert.deepEqual(seen, ["getAccountInfo", "getAccountInfo", "getEpochInfo"]);
+    }
+  });
+  test("preserves raw RPC uint64 maximumFee before JSON numeric rounding", async () => {
+    const f = feeFixture();
+    const body = JSON.stringify({ jsonrpc: "2.0", id: 1, result: f }).replace('"maximumFee":"18446744073709551615"', '"maximumFee":18446744073709551615');
+    const r = createRpc({ rpcUrl: "http://127.0.0.1:9", fetch: fakeFetch(({method}) => ({ body: method === "getEpochInfo" ? { result: { epoch: 1089 } } : body })) });
+    const s = createServer({ rpc: r });
+    const out = await s.callTool("get_token_supply_and_authorities", { mint: PYUSD });
+    assert.notEqual(out.isError, true, out.content[0].text);
+    const result = JSON.parse(out.content[0].text);
+    assert.equal(result.transferFeeScheduled.maximum, "18446744073709551615");
+  });
+});
+
+test("fee precision is opt-in and does not rewrite JSON strings or other fields (#18)", async () => {
+  const body = '{"result":{"maximumFee":9007199254740993,"nested":{"maximumFee":20},"other":3,"text":"\\"maximumFee\\":99"}}';
+  const rpc = createRpc({ rpcUrl: "http://127.0.0.1:9", fetch: fakeFetch(() => ({ body })) });
+  const exact = await rpc.call("getAccountInfo", [], { preserveMaximumFee: true });
+  assert.equal(exact.maximumFee, "9007199254740993");
+  assert.equal(exact.nested.maximumFee, 20);
+  assert.equal(exact.other, 3);
+  assert.equal(exact.text, '"maximumFee":99');
+  const regular = await rpc.call("getAccountInfo");
+  assert.equal(typeof regular.maximumFee, "number");
+});

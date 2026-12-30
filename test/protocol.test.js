@@ -149,7 +149,11 @@ describe("tools/call: every tool against fixtures", () => {
   });
 
   test("get_token_supply_and_authorities: classic SPL and Token-2022 with extensions", async () => {
+    const seenBefore = rpc.seen.length;
     const usdc = await ok("get_token_supply_and_authorities", { mint: USDC });
+    assert.ok(!rpc.seen.slice(seenBefore).some(x => x.method === "getEpochInfo"));
+    assert.equal(usdc.transferFeeMaximum, null);
+    assert.equal(usdc.transferFeeScheduled, null);
     assert.equal(usdc.program, "spl-token");
     assert.equal(usdc.uiSupply, "9168330668.217383");
     assert.equal(usdc.mintAuthorityRevoked, false);
@@ -160,6 +164,8 @@ describe("tools/call: every tool against fixtures", () => {
     assert.equal(py.metadata.symbol, "PYUSD");
     assert.equal(py.permanentDelegate, "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk");
     assert.equal(py.transferFeeBasisPoints, 0);
+    assert.equal(py.transferFeeMaximum, "0");
+    assert.equal(py.transferFeeScheduled, null);
     assert.ok(py.extensions.includes("transferHook"));
   });
 
