@@ -229,7 +229,12 @@ Mint account of an SPL or Token-2022 token: supply, decimals, mint authority and
 | `metadata.uri` | string \| null | yes |  |
 | `metadata.updateAuthority` | string \| null | yes |  |
 | `permanentDelegate` | string \| null | yes |  |
-| `transferFeeBasisPoints` | integer \| null | yes |  |
+| `transferFeeBasisPoints` | integer \| null | yes | Basis points in force at the current epoch |
+| `transferFeeMaximum` | string \| null | yes | Active fee cap in raw base units, exact decimal integer |
+| `transferFeeScheduled` | object \| null | yes | Future fee, or null when there is no scheduled change |
+| `transferFeeScheduled.epoch` | integer | yes | Activation epoch |
+| `transferFeeScheduled.basisPoints` | integer | yes | Scheduled fee in basis points |
+| `transferFeeScheduled.maximum` | string | yes | Scheduled cap in raw base units, exact decimal integer |
 | `transferHookProgramId` | string \| null | yes |  |
 | `closeAuthority` | string \| null | yes |  |
 
