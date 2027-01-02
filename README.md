@@ -255,6 +255,11 @@ Issues and pull requests are welcome. Run `npm test` (offline, against captured 
 
 Extracted from the read layer of [Blix](https://blixvip.com/trade/). This package has no dependency on Blix services.
 
+
+## 🔌 Hosted API & Data Feeds
+
+Building a trading bot, dashboard, or AI agent? **[memecoinapi.com](https://memecoinapi.com/?utm_source=github&utm_medium=readme&utm_campaign=solana-readonly-mcp)** provides 88+ hosted endpoints for Solana, pump.fun, and multi-chain token data (metadata, rug checks, holders, bundles, wallet PnL, trending, live WebSocket & MCP). **[Get an API key →](https://memecoinapi.com/keys?utm_source=github&utm_medium=readme&utm_campaign=solana-readonly-mcp)**
+
 ## License
 
 MIT
